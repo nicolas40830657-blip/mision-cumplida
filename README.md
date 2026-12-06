@@ -10,6 +10,10 @@ Abrí `index.html` en el navegador. Funciona sin instalar nada y usa datos de ej
 
 `mapa.html` muestra el mapa satelital de Misiones con MapLibre y las misiones encima. Por defecto usa imágenes de Esri sin clave; con un token público de Mapbox se ve el satelital de Mapbox.
 
+## Identidad visual
+
+Paleta, tipografías (Rubik Dirt, Archivo Black e Inter) y el tucán como personaje. Los stickers, fondos e ícono están en `img/marca/`.
+
 ## Cómo entrar
 
 Al abrirlo elegís el rol: misionero, aliado o administrador. Para volver a elegir: Perfil › Cambiar de rol, o en el aliado: Más › Cambiar de rol.
