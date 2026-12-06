@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misión Cumplida · App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: compañero de aventura misionero, cálido y de juego.
+   IDEA: un mapa de exploración nocturno con tarjetas de vidrio, como una bitácora de misiones.
+   PICTURE: el mapa sobre la selva real de Misiones, con misiones, aliados y misioneros encima.
+   COLOUR and TYPE: verde monte casi negro, lima para lo libre y lo cumplido, tierra colorada para lo pago; Space Grotesk + Inter.
+   LAYOUT: una columna de celular; en escritorio, centrada como un teléfono. */
+:root{color-scheme:dark;--bg:#0B110E;--panel:#111915;--card:#16201B;--glass:rgba(16,23,19,.78);--line:rgba(255,255,255,.10);--ink:#EEF3EE;--soft:#B4C0B7;--lime:#C6F06B;--clay:#E07A4F;--claysoft:#F2A27F;--gold:#E9C877}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#060a08;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0;line-height:1.12;text-wrap:balance}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{position:relative;max-width:440px;height:100dvh;margin:0 auto;background:var(--bg);overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.screen{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:0 0 120px;display:none}
+.screen.on{display:block}
+.pad{padding:0 18px}
+.head{position:sticky;top:0;z-index:5;padding:16px 18px 12px;background:linear-gradient(var(--bg) 70%,transparent);display:flex;align-items:center;gap:12px;justify-content:space-between}
+.head h1{font-size:28px}
+.ibtn{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);display:grid;place-items:center;cursor:pointer;flex:none;position:relative}
+.ibtn svg{width:20px;height:20px}
+.badge{position:absolute;top:4px;right:4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--clay);color:#0B110E;font-size:11px;font-weight:700;display:grid;place-items:center}
+.sample{font-size:12px;color:var(--soft)}
+nav.bar{position:absolute;left:0;right:0;bottom:0;height:78px;padding:6px 10px 14px;background:rgba(11,17,14,.96);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;z-index:20}
+nav.bar a{width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--soft);text-decoration:none}
+nav.bar a svg{width:22px;height:22px}
+nav.bar a[aria-current=page]{color:var(--lime);font-weight:600}
+nav.bar .qr{width:58px;height:58px;border-radius:29px;background:var(--lime);color:#0B110E;display:grid;place-items:center;margin-top:-30px;box-shadow:0 0 0 6px var(--bg);border:0;cursor:pointer}
+nav.bar .qr svg{width:26px;height:26px}
+.chip{height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:none;color:var(--soft);cursor:pointer;white-space:nowrap;flex:none}
+.chip[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#0B110E;font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 18px 4px;scrollbar-width:none}
+.btn{height:50px;padding:0 20px;border-radius:25px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500}
+.btn.pri{background:var(--lime);border:0;color:#0B110E;font-weight:600}
+.btn.clay{background:var(--clay);border:0;color:#0B110E;font-weight:600}
+.btn.sm{height:38px;padding:0 14px;border-radius:19px;font-size:13px}
+.btn.block{width:100%}
+.tag{display:inline-block;padding:3px 9px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
+.t-libre{background:rgba(198,240,107,.15);color:var(--lime)}.t-aliada{background:rgba(224,122,79,.18);color:var(--claysoft)}.t-base{background:rgba(255,255,255,.08);color:var(--ink)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 10px}
+.sec h2{font-size:19px}.sec a{font-size:13px;color:var(--lime);text-decoration:none}
+.sub{color:var(--soft);font-size:13px}
+.toast{position:absolute;left:50%;bottom:96px;transform:translate(-50%,10px);background:var(--lime);color:#0B110E;padding:11px 18px;border-radius:22px;font-weight:600;z-index:60;opacity:0;transition:.25s;pointer-events:none;width:max-content;max-width:90%}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+
+<div class="app" id="app">
+
+<style>
+#s-mapa{padding:0;overflow:hidden}
+.map{position:absolute;inset:0;overflow:hidden;background:#0c1611}
+.map>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.48) saturate(.85)}
+.map>svg{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-50%);border:0;padding:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.pin i{width:38px;height:38px;border-radius:19px;display:grid;place-items:center;color:#0B110E;border:3px solid #0B110E;font-style:normal}
+.pin i svg{width:18px;height:18px}
+.pin span{padding:3px 9px;border-radius:9px;background:rgba(11,17,14,.8);border:1px solid var(--line);font-size:11px;white-space:nowrap;color:var(--ink)}
+.pin.done i{opacity:.55}
+.pin.sel i{box-shadow:0 0 0 7px rgba(198,240,107,.3)}
+.av{width:30px;height:30px;border-radius:15px;display:grid;place-items:center;font-size:11px;font-weight:700;border:2px solid #0B110E;background:#2F4A3A;color:var(--ink);flex:none}
+.me{position:absolute;width:18px;height:18px;border-radius:9px;background:var(--lime);border:3px solid #0B110E;transform:translate(-50%,-50%);box-shadow:0 0 0 12px rgba(198,240,107,.16)}
+.me::after{content:'';position:absolute;inset:-14px;border-radius:50%;border:2px solid rgba(198,240,107,.5);animation:ping 2.4s infinite}
+@keyframes ping{from{transform:scale(.6);opacity:1}to{transform:scale(1.8);opacity:0}}
+.maptop{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;z-index:6;gap:10px}
+.lvl{display:flex;gap:10px;align-items:center;padding:5px 14px 5px 5px;border-radius:24px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);cursor:pointer;text-decoration:none;color:var(--ink)}
+.lvl .av{width:36px;height:36px;border-radius:18px;background:var(--lime);color:#0B110E;font-size:13px}
+.lvl b{display:block;font-size:13px;line-height:1.2}.lvl small{font-size:11px;color:var(--soft)}
+.sheet{position:absolute;left:8px;right:8px;bottom:84px;height:252px;border-radius:28px;background:rgba(14,20,17,.9);border:1px solid var(--line);backdrop-filter:blur(20px);z-index:7;display:flex;flex-direction:column;transition:height .35s ease}
+.sheet.open{height:calc(100% - 160px)}
+.handle{border:0;background:none;padding:10px 0 4px;cursor:pointer;display:flex;justify-content:center;flex:none}
+.handle span{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.28)}
+.sheetin{overflow-y:auto;padding:0 14px 18px;flex:1}
+.hero{position:relative;border-radius:22px;overflow:hidden;min-height:150px;display:flex;align-items:flex-end;cursor:pointer;border:0;padding:0;width:100%;text-align:left;color:var(--ink)}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55)}
+.hero div{position:relative;padding:14px 16px;display:flex;flex-direction:column;gap:4px;width:100%}
+.hero h3{font-size:22px}
+.hero small{font-size:12px;color:#DDE5DF}
+.peek{position:absolute;left:14px;right:14px;bottom:346px;z-index:8;display:flex;gap:12px;align-items:center;padding:10px;border-radius:20px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(16px)}
+.peek img{width:58px;height:58px;border-radius:14px;object-fit:cover;flex:none}
+.hscroll{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none}
+.mini{flex:none;width:150px;scroll-snap-align:start;border:0;padding:0;background:var(--card);border-radius:18px;overflow:hidden;text-align:left;cursor:pointer;color:var(--ink)}
+.mini img{width:100%;height:84px;object-fit:cover;display:block}
+.mini div{padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px}
+.mini b{font-size:13px;line-height:1.25}
+.prog{height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+.prog i{display:block;height:100%;border-radius:4px;background:var(--lime);transition:width .6s}
+.news{display:flex;gap:10px;align-items:center;padding:8px 0}
+</style>
+<section class="screen on" id="s-mapa" aria-label="Mapa">
+<div class="map" id="map"></div>
+<div class="maptop"><a class="lvl" href="#yo" id="lvlChip"></a><button class="ibtn" data-act="bell" aria-label="Notificaciones" id="bell1"></button></div>
+<div id="peek"></div>
+<div class="sheet" id="sheet"><button class="handle" data-act="sheet" aria-label="Ver más" aria-expanded="false"><span></span></button><div class="sheetin" id="sheetIn"></div></div>
+</section>
+
+<style>
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:22px;padding:4px;margin:0 18px 12px}
+.seg button{height:38px;border:0;border-radius:18px;background:none;color:var(--soft);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#0B110E;font-weight:600}
+.card{display:flex;gap:14px;align-items:center;padding:10px;border-radius:22px;background:var(--panel);border:1px solid var(--line);cursor:pointer;width:100%;text-align:left;color:var(--ink);margin-bottom:10px}
+.card img{width:84px;height:84px;border-radius:16px;object-fit:cover;flex:none}
+.card .body{flex:1;display:flex;flex-direction:column;gap:4px}
+.card h3{font-size:17px}
+.pts{font-weight:700;color:var(--lime);font-size:14px;white-space:nowrap}
+.minimap{position:relative;height:430px;margin:0 18px;border-radius:24px;overflow:hidden;border:1px solid var(--line)}
+.big{position:relative;border-radius:24px;overflow:hidden;background:var(--panel);border:1px solid var(--line);margin-bottom:14px;cursor:pointer;width:100%;padding:0;text-align:left;color:var(--ink)}
+.big img{width:100%;height:190px;object-fit:cover;display:block}
+.big .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
+.price{display:flex;gap:8px;align-items:baseline}.price b{font:600 20px 'Space Grotesk'}.price s{color:#8F9C93;font-size:13px}
+.cupo{font-size:12px;color:var(--gold)}
+</style>
+<section class="screen" id="s-misiones" aria-label="Misiones"></section>
+<section class="screen" id="s-actividades" aria-label="Actividades"></section>
+
+<style>
+.det .cover{position:relative;height:300px}
+.det .cover img{width:100%;height:100%;object-fit:cover;display:block}
+.det .cover .ibtn{position:absolute;top:14px}
+.det .bodyx{position:relative;margin-top:-30px;border-radius:28px 28px 0 0;background:var(--bg);padding:20px 18px 0;display:flex;flex-direction:column;gap:14px}
+.det h1{font-size:30px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.facts div{padding:10px 12px;border-radius:14px;background:var(--card)}
+.facts b{display:block;font-size:16px}.facts span{font-size:11px;color:var(--soft)}
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{padding:14px;border-radius:18px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.step.done{border-color:rgba(198,240,107,.35)}
+.step.lock{opacity:.5}
+.step .row{display:flex;gap:12px;align-items:flex-start}
+.num{width:28px;height:28px;border-radius:14px;flex:none;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--card);border:1px solid var(--line)}
+.step.done .num{background:var(--lime);color:#0B110E;border:0}
+.hint{font-size:13px;padding:10px 12px;border-radius:12px;background:rgba(233,200,119,.1);color:var(--gold)}
+.reward{padding:14px;border-radius:18px;border:1px dashed rgba(198,240,107,.45);background:rgba(198,240,107,.06);display:flex;gap:12px;align-items:center}
+.turnos{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.turno{flex:none;width:96px;padding:10px;border-radius:16px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-align:left;color:var(--ink)}
+.turno[aria-pressed=true]{border-color:var(--lime);background:rgba(198,240,107,.1)}
+.turno:disabled{opacity:.4;cursor:not-allowed}
+.turno b{display:block;font-size:14px}.turno small{font-size:11px;color:var(--soft)}
+.stepper{display:flex;align-items:center;gap:14px}
+.stepper button{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:20px}
+.sticky{position:sticky;bottom:0;padding:14px 0 18px;background:linear-gradient(transparent,var(--bg) 30%)}
+.ok3{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.ok3 span{display:flex;gap:8px;align-items:center}
+.ok3 svg{width:18px;height:18px;color:var(--lime);flex:none}
+</style>
+<section class="screen det" id="s-mision" aria-label="Misión"></section>
+<section class="screen det" id="s-actividad" aria-label="Actividad"></section>
+
+<style>
+.lvlcard{position:relative;border-radius:26px;overflow:hidden;min-height:220px;display:flex;align-items:flex-end}
+.lvlcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.5)}
+.lvlcard div{position:relative;padding:18px;width:100%;display:flex;flex-direction:column;gap:6px}
+.lvlcard h1{font-size:40px}
+.ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;font-size:11px;color:var(--soft)}
+.ladder i{display:block;width:14px;height:14px;border-radius:7px;margin:0 auto 6px;border:2px solid rgba(255,255,255,.3)}
+.ladder .y i{background:var(--lime);border-color:var(--lime)}.ladder .c{color:var(--ink);font-weight:600}.ladder .c i{box-shadow:0 0 0 5px rgba(198,240,107,.22)}
+.ladder .ley{color:var(--gold)}.ladder .ley i{border-color:var(--gold)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{padding:12px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.tile b{display:block;font:600 22px 'Space Grotesk'}.tile span{font-size:11px;color:var(--soft)}
+.badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.bdg{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:11px;color:var(--soft)}
+.bdg i{width:56px;height:56px;border-radius:28px;display:grid;place-items:center;background:var(--card);border:1px dashed rgba(255,255,255,.2)}
+.bdg.got{color:var(--ink)}.bdg.got i{border:2px solid var(--lime);background:rgba(198,240,107,.12);color:var(--lime)}
+.bdg i svg{width:24px;height:24px}
+.path{padding:14px;border-radius:18px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.segs{display:flex;gap:4px}.segs i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.14)}
+.rank{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.rank.me2{background:rgba(198,240,107,.08);border-radius:14px;padding:10px;border:0}
+.rank .pos{width:22px;font-weight:700;color:var(--soft)}
+.menu{display:flex;flex-direction:column;border-radius:20px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.menu a,.menu button{display:flex;justify-content:space-between;align-items:center;padding:16px;border:0;background:none;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;cursor:pointer;text-align:left;width:100%}
+.menu>:last-child{border-bottom:0}
+</style>
+<section class="screen" id="s-yo" aria-label="Yo"></section>
+<section class="screen" id="s-reservas" aria-label="Mis reservas"></section>
+<section class="screen" id="s-perfil" aria-label="Perfil"></section>
+
+<style>
+.story{border-radius:24px;background:var(--panel);border:1px solid var(--line);overflow:hidden;margin-bottom:14px}
+.story header{display:flex;gap:10px;align-items:center;padding:12px 14px}
+.story img.ph{width:100%;max-height:360px;object-fit:cover;display:block}
+.story p{margin:0;padding:12px 14px 4px}
+.story footer{display:flex;gap:6px;padding:6px 8px 10px}
+.mention{color:var(--lime);font-weight:600}
+.like{display:flex;gap:6px;align-items:center;height:38px;padding:0 12px;border-radius:19px;border:0;background:none;color:var(--soft);cursor:pointer}
+.like[aria-pressed=true]{color:var(--clay)}
+.like svg{width:20px;height:20px}
+.album{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-radius:18px;overflow:hidden}
+.album button{border:0;padding:0;aspect-ratio:1;cursor:pointer;background:var(--card)}
+.album img{width:100%;height:100%;object-fit:cover;display:block}
+.compose{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:22px;background:var(--panel);border:1px solid var(--line);margin-bottom:16px}
+.compose textarea{min-height:80px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:12px;font-size:16px;resize:vertical}
+.sugg{display:flex;gap:6px;flex-wrap:wrap}
+</style>
+<section class="screen" id="s-comunidad" aria-label="Comunidad"></section>
+
+<style>
+.bubble{position:absolute;top:66px;right:12px;width:min(330px,calc(100% - 24px));max-height:420px;overflow-y:auto;z-index:40;border-radius:22px;background:rgba(16,23,19,.96);border:1px solid var(--line);backdrop-filter:blur(20px);padding:8px;display:none;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.bubble.on{display:block;animation:pop .18s ease-out}
+@keyframes pop{from{transform:scale(.95);opacity:0}}
+.noti{display:flex;gap:10px;padding:10px;border-radius:14px;align-items:flex-start;cursor:pointer;border:0;background:none;width:100%;text-align:left;color:var(--ink)}
+.noti.new{background:rgba(198,240,107,.07)}
+.noti i{width:34px;height:34px;border-radius:17px;display:grid;place-items:center;flex:none;background:var(--card)}
+.noti i svg{width:16px;height:16px}
+.overlay{position:absolute;inset:0;z-index:50;background:rgba(5,9,7,.72);backdrop-filter:blur(6px);display:none;align-items:flex-end}
+.overlay.on{display:flex}
+.panel{width:100%;max-height:92%;overflow-y:auto;border-radius:28px 28px 0 0;background:var(--panel);border-top:1px solid var(--line);padding:18px 18px 28px;display:flex;flex-direction:column;gap:14px;animation:up .28s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.f{display:flex;flex-direction:column;gap:6px}.f label{font-size:13px;color:var(--soft)}
+.f input{height:50px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px}
+.qrbox{align-self:center;padding:16px;border-radius:22px;background:#EEF3EE}
+.qrbox svg{display:block;width:200px;height:200px}
+.win{align-items:center;justify-content:center;background:rgba(5,9,7,.88)}
+.win .panel{border-radius:30px;margin:18px;text-align:center;align-items:center;animation:winpop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes winpop{from{transform:scale(.7);opacity:0}}
+.seal{width:110px;height:110px;border-radius:55px;background:var(--lime);color:#0B110E;display:grid;place-items:center;box-shadow:0 0 0 12px rgba(198,240,107,.18),0 0 0 26px rgba(198,240,107,.07)}
+.seal svg{width:56px;height:56px}
+.conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.conf i{position:absolute;top:-10px;width:8px;height:14px;border-radius:2px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.6}}
+</style>
+<div class="bubble" id="bubble" role="dialog" aria-label="Notificaciones"></div>
+<div class="overlay" id="ov"><div class="panel" id="ovp"></div></div>
+<div class="overlay win" id="win"><div class="conf" id="conf"></div><div class="panel" id="winp"></div></div>
+
+<nav class="bar" aria-label="Navegación principal">
+<a href="#mapa" data-tab="mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</a>
+<a href="#misiones" data-tab="misiones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Misiones</a>
+<button class="qr" data-act="qr" aria-label="Mi QR y check-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg></button>
+<a href="#actividades" data-tab="actividades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15c3 2 6 2 9 0s6-2 9 0"/><path d="M7 11l10-6"/><path d="M15 4l3 2"/></svg>Actividades</a>
+<a href="#yo" data-tab="yo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Yo</a>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$ '+Math.round(n).toLocaleString('es-AR');
+const pad=n=>String(n).padStart(2,'0');
+const today=new Date();today.setHours(0,0,0,0);
+const addD=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return d};
+const dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const DIAS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const fd=s=>{const [y,m,d]=s.split('-').map(Number);const x=new Date(y,m-1,d);return (dk(x)===dk(today)?'Hoy':dk(x)===dk(addD(1))?'Mañana':DIAS[x.getDay()]+' '+d+'/'+m)};
+const IMG={iguazu:'img/iguazu.jpg',agua:'img/agua.jpg',selva:'img/selva.jpg',tierra:'img/tierra.jpg'};
+const I=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+const IC={
+ back:I('<path d="M15 6l-6 6 6 6"/>'),bell:I('<path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/>'),
+ check:I('<path d="M5 12l5 5 9-10"/>'),kayak:I('<path d="M3 15c3 2 6 2 9 0s6-2 9 0"/><path d="M7 11l10-6"/><path d="M15 4l3 2"/>'),
+ sun:I('<circle cx="12" cy="14" r="4"/><path d="M3 18h18M12 4v3M5 8l2 2M19 8l-2 2"/>'),mount:I('<path d="M3 20l6-12 4 7 2-3 6 8z"/>'),
+ food:I('<path d="M4 10h16l-1 10H5z"/><path d="M8 10V7a4 4 0 018 0v3"/>'),pin:I('<path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
+ cam:I('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),qr:I('<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2z"/>'),
+ key:I('<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/>'),cal:I('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
+ heart:I('<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/>'),flame:I('<path d="M12 21c4 0 7-3 7-7 0-5-5-6-5-11-3 2-5 5-5 8-1-1-2-2-2-4-2 2-2 4-2 7 0 4 3 7 7 7z"/>'),
+ star:I('<path d="M12 3l2.6 6 6.4.5-4.9 4.2 1.5 6.3L12 16.7 6.4 20l1.5-6.3L3 9.5 9.4 9z"/>'),at:I('<circle cx="12" cy="12" r="4"/><path d="M16 12v1.5a2.5 2.5 0 005 0V12a9 9 0 10-4 7.5"/>'),
+ users:I('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18.5 14.5c1.6.7 2.7 2.4 3 5.5"/>'),
+ down:I('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),mate:I('<path d="M7 9h10l-1 11H8z"/><path d="M15 9l3-6"/><path d="M7 13h10"/>'),gift:I('<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18"/>')
+};
+const NIV=[[0,'Recién Llegado'],[300,'Vecino'],[800,'Amigo'],[1500,'Hermano'],[3000,'Misionero de Ley']];
+const nivelIdx=p=>{let i=0;NIV.forEach(([m],k)=>{if(p>=m)i=k});return i};
+const nivel=p=>NIV[nivelIdx(p)][1];
+
+/* ---------- Datos de ejemplo ---------- */
+function seed(){return{
+ me:{nombre:'Lucía Medina',user:'lucia',origen:'Córdoba',puntos:420,racha:3,mails:true,sonido:true,intereses:['Agua','Sabores'],insignias:['primera','polvo'],cumplidas:['m5']},
+ misiones:[
+  {id:'m1',t:'Remo Silencioso',tipo:'aliada',zona:'Oberá',x:63,y:33,dist:'2,4 km',img:'agua',icon:'kayak',pts:150,ins:'remero',act:'a1',hoy:3,
+   res:'Una clase de kayak con un objetivo que se revela en el agua.',
+   pasos:[{t:'Reservá tu lugar en la clase de kayak',ck:'reserva',p:'Está en Actividades: Kayak en el arroyo.'},{t:'Llegá al punto de encuentro en el arroyo',ck:'gps',p:'Buscá el muelle de madera al final del camino colorado.'},{t:'Escaneá el QR del aliado',ck:'qr',code:'KAYAK',p:'El guía lo tiene colgado en el chaleco. Para probar: KAYAK'},{t:'Objetivo secreto: remá 2 minutos en silencio y sacate una selfie con el remo en alto, sentado y con chaleco',ck:'foto',p:'Contá cuántos pájaros escuchaste y escribilo en tu bitácora.'}]},
+  {id:'m2',t:'Operación Chipá',tipo:'base',zona:'Posadas',x:22,y:47,dist:'1,1 km',img:'tierra',icon:'food',pts:60,ins:'mate',hoy:5,
+   res:'Pedí la contraseña en la panadería aliada y descubrí el ingrediente secreto.',
+   pasos:[{t:'Llegá a la Panadería La Yerbatera',ck:'gps',p:'Está frente a la plaza, la del toldo verde.'},{t:'Pedí "el chipá del misionero"',ck:'qr',code:'CHIPA',p:'Te dan una tarjetita con un QR. Para probar: CHIPA'},{t:'Adiviná el ingrediente secreto',ck:'clave',clave:'mandioca',p:'No es el queso. Es la raíz de siempre.'}]},
+  {id:'m3',t:'Operación Atardecer',tipo:'libre',zona:'Posadas',x:18,y:28,dist:'3,2 km',img:'iguazu',icon:'sun',pts:50,ins:'atardecer',hoy:8,
+   res:'El sol tocando el Paraná, sin nadie en cuadro.',
+   pasos:[{t:'Llegá a la costanera antes de las 19:30',ck:'gps',p:'El mejor punto es frente al anfiteatro.'},{t:'Foto del sol tocando el río, sin personas',ck:'foto',p:'Esperá ese minuto en que el agua se pone naranja.'}]},
+  {id:'m4',t:'Bautismo de Selva',tipo:'aliada',zona:'El Soberbio',x:80,y:45,dist:'48 km',img:'selva',icon:'mount',pts:200,ins:'baqueano',act:'a2',hoy:2,
+   res:'Excursión guiada por el monte con un nombre que vas a aprender.',
+   pasos:[{t:'Reservá la excursión',ck:'reserva',p:'Está en Actividades: Bautismo de Selva.'},{t:'Escaneá el QR del guía al salir',ck:'qr',code:'SELVA',p:'Para probar: SELVA'},{t:'Aprendé el nombre de un árbol nativo y escribilo',ck:'clave',clave:'timbo',p:'Tiene orejas negras en las semillas. Escribilo sin tilde.'}]},
+  {id:'m5',t:'Tres Países, Un Misionero',tipo:'libre',zona:'Puerto Iguazú',x:38,y:14,dist:'210 km',img:'iguazu',icon:'pin',pts:50,ins:'frontera',hoy:12,
+   res:'Selfie con Brasil y Paraguay de fondo.',pasos:[{t:'Llegá al Hito Tres Fronteras',ck:'gps',p:'Está al final de la avenida Tres Fronteras.'},{t:'Selfie saludando a los dos países',ck:'foto',p:'Un brazo para cada lado.'}]},
+  {id:'m6',t:'Rastro Colorado',tipo:'libre',zona:'Cerca tuyo',x:52,y:22,dist:'0,4 km',img:'tierra',icon:'mount',pts:30,ins:'pies',hoy:4,
+   res:'Tus zapatillas, teñidas de tierra roja.',pasos:[{t:'Caminá 10 minutos por un camino de tierra',ck:'gps',p:'Cualquier camino colorado sirve.'},{t:'Foto de tus zapatillas coloradas',ck:'foto',p:'Cuanto más coloradas, mejor.'}]}
+ ],
+ acts:[
+  {id:'a1',t:'Kayak en el arroyo',partner:'Kayak El Arroyo',zona:'Oberá',img:'agua',precio:18000,normal:21000,dur:'2 h',mision:'m1',rating:4.8,ops:23,horas:['10:00','11:30','16:00'],cupo:6,desc:'Clase para principiantes en un arroyo tranquilo. Incluye kayak, chaleco y guía. Si nunca remaste, es para vos.'},
+  {id:'a2',t:'Bautismo de Selva',partner:'Senderos del Monte',zona:'El Soberbio',img:'selva',precio:25000,normal:30000,dur:'4 h',mision:'m4',rating:4.9,ops:41,horas:['09:00','15:00'],cupo:10,desc:'Caminata guiada por monte nativo con un baqueano de la zona. Calzado cerrado y repelente.'},
+  {id:'a3',t:'Cabalgata colorada',partner:'Cabalgatas Colorado',zona:'Aristóbulo del Valle',img:'tierra',precio:20000,normal:24000,dur:'3 h',rating:4.7,ops:12,horas:['09:30','17:00'],cupo:5,desc:'Recorrido a caballo por caminos de tierra roja entre yerbales. Mate y torta frita al final.'},
+  {id:'a4',t:'Atardecer en el Paraná',partner:'Lanchas del Río',zona:'Posadas',img:'iguazu',precio:15000,normal:18000,dur:'1 h 30',rating:4.6,ops:30,horas:['18:00'],cupo:12,desc:'Paseo en lancha por la costa al caer el sol. Con chaleco y guía.'}
+ ],
+ tomados:{},
+ reservas:[{id:'r1',act:'a2',fecha:dk(addD(2)),hora:'09:00',pers:2,estado:'confirmada',qr:'QR-LM92'}],
+ historias:[
+  {id:'h1',quien:'Sofía Benítez',u:'sofi',img:'agua',mision:'m1',txt:'Dos minutos en silencio en el arroyo y conté 6 pájaros. Gracias @lucia por recomendarme el kayak.',likes:24,liked:false,cuando:'hace 2 h'},
+  {id:'h2',quien:'Tomás Krause',u:'tomas',img:'iguazu',mision:'m5',txt:'Un brazo para Brasil y otro para Paraguay. Misión cumplida con @sofi.',likes:41,liked:true,cuando:'ayer'},
+  {id:'h3',quien:'Martín Duarte',u:'martin',img:'tierra',mision:'m6',txt:'Estas zapatillas no vuelven a ser blancas.',likes:17,liked:false,cuando:'hace 3 días'}
+ ],
+ album:{m1:['agua','selva','agua'],m5:['iguazu','iguazu'],m6:['tierra','tierra','selva']},
+ notis:[
+  {id:'n1',tipo:'mision',txt:'Nueva misión cerca: Rastro Colorado, a 400 m.',go:'#mision-m6',nueva:true},
+  {id:'n2',tipo:'mencion',txt:'Sofía te mencionó en una historia del kayak.',go:'#comunidad',nueva:true},
+  {id:'n3',tipo:'reserva',txt:'Senderos del Monte confirmó tu Bautismo de Selva.',go:'#reservas',nueva:true},
+  {id:'n4',tipo:'logro',txt:'Ganaste la insignia Primer Polvo.',go:'#yo',nueva:false}
+ ],
+ progreso:{m1:[],m2:[],m3:[],m4:[],m5:[0,1],m6:[]},
+ fotos:{}
+}}
+const KEY='mc-app-v1';let db;
+try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!db||!db.me)db=seed();
+const save=()=>{try{const c=JSON.parse(JSON.stringify(db));c.fotos={};const ok=s=>typeof s==='string'&&!s.startsWith('blob:');c.historias.forEach(h=>{if(!ok(h.img))h.img='selva'});for(const k in c.album)c.album[k]=c.album[k].filter(ok);localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
+const INS={primera:['Primera misión',IC.star],polvo:['Primer Polvo',IC.mount],remero:['Remero',IC.kayak],mate:['Primer Mate',IC.mate],atardecer:['Cazador de Atardeceres',IC.sun],baqueano:['Baqueano',IC.mount],frontera:['De Frontera',IC.pin],pies:['Pies Colorados',IC.mount]};
+const OTROS=[['Martín Duarte','Oberá',3120],['Sofía Benítez','Posadas',1620],['Tomás Krause','Posadas',880],['Juan Ríos','Posadas',180],['Valentina Ortiz','Oberá',60],['Ana Kowalski','Oberá',540]];
+const ui={tab:'mapa',sheet:false,pin:null,mfil:'todas',mview:'lista',afil:'todas',sel:{},pers:2,rank:'ciudad'};
+const M=id=>db.misiones.find(m=>m.id===id),A=id=>db.acts.find(a=>a.id===id);
+const ini=n=>n.split(' ').map(s=>s[0]).join('').slice(0,2);
+const tagT=t=>'<span class="tag t-'+t+'">'+({libre:'Libre · gratis',aliada:'Aliada',base:'Base aliada'}[t])+'</span>';
+const pinColor=t=>t==='libre'?'var(--lime)':t==='aliada'?'var(--clay)':'#EEF3EE';
+const isDone=m=>db.me.cumplidas.includes(m.id);
+const stepDone=(m,i)=>m.pasos[i].ck==='reserva'?db.reservas.some(r=>r.act===m.act&&r.estado!=='cancelada'):(db.progreso[m.id]||[]).includes(i);
+const libres=(a,f,h)=>a.cupo-((db.tomados[a.id+f+h])||0)-db.reservas.filter(r=>r.act===a.id&&r.fecha===f&&r.hora===h&&r.estado!=='cancelada').reduce((s,r)=>s+r.pers,0);
+
+/* ---------- Mapa ---------- */
+function mapHTML(small){
+ let h='<img src="'+IMG.selva+'" alt=""><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M-2 8 C 18 22, 12 42, 16 56 S 6 82, 22 104" fill="none" stroke="rgba(140,190,210,.5)" stroke-width="2.4" vector-effect="non-scaling-stroke" style="stroke-width:12px"/><path d="M102 26 C 86 40, 92 58, 84 70 S 88 90, 76 104" fill="none" stroke="rgba(140,190,210,.38)" style="stroke-width:8px" vector-effect="non-scaling-stroke"/><path d="M30 0 C 36 6, 44 8, 56 4" fill="none" stroke="rgba(140,190,210,.4)" style="stroke-width:7px" vector-effect="non-scaling-stroke"/></svg>';
+ db.misiones.forEach(m=>{h+='<button class="pin'+(isDone(m)?' done':'')+(ui.pin===m.id?' sel':'')+'" style="left:'+m.x+'%;top:'+m.y+'%" data-act="pin" data-v="'+m.id+'" aria-label="'+esc(m.t)+'"><i style="background:'+pinColor(m.tipo)+'">'+IC[m.icon]+'</i>'+(small?'':'<span>'+esc(m.t)+'</span>')+'</button>'});
+ h+='<div class="me" style="left:44%;top:40%" aria-label="Vos estás acá"></div>';
+ h+='<div style="position:absolute;left:70%;top:26%;display:flex" aria-label="3 misioneros en Remo Silencioso"><span class="av">SB</span><span class="av" style="margin-left:-9px;background:#4A3A2F">TK</span><span class="av" style="margin-left:-9px;background:#33424A">+1</span></div>';
+ return h;
+}
+function renderMapa(){
+ $('#map').innerHTML=mapHTML(false);
+ const p=db.me.puntos,i=nivelIdx(p);
+ $('#lvlChip').innerHTML='<span class="av">'+ini(db.me.nombre)+'</span><span><b>'+NIV[i][1]+'</b><small>'+p+' pts · racha '+db.me.racha+' días</small></span>';
+ if(ui.pin){const m=M(ui.pin);$('#peek').innerHTML='<div class="peek"><img src="'+IMG[m.img]+'" alt=""><div style="flex:1"><b>'+esc(m.t)+'</b><div class="sub">'+esc(m.zona)+' · '+m.dist+' · '+m.hoy+' misioneros hoy</div></div><a class="btn sm pri" style="display:grid;place-items:center;text-decoration:none" href="#mision-'+m.id+'">Ver</a></div>'}else $('#peek').innerHTML='';
+ const md=db.misiones.find(m=>!isDone(m))||db.misiones[0];
+ const next=NIV[i+1];const pct=next?Math.round((p-NIV[i][0])/(next[0]-NIV[i][0])*100):100;
+ $('#sheetIn').innerHTML='<button class="hero" data-go="#mision-'+md.id+'"><img src="'+IMG[md.img]+'" alt=""><div><small>Misión del día · '+esc(md.zona)+' · '+md.dist+'</small><h3>'+esc(md.t)+'</h3><span style="display:flex;justify-content:space-between;align-items:center"><span class="sub" style="color:#DDE5DF">'+esc(md.res)+'</span><span class="pts">+'+md.pts+'</span></span></div></button>'+
+ '<div class="sec"><h2>Tu progreso</h2><a href="#yo">Ver todo</a></div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><b>'+NIV[i][1]+'</b><span class="sub">'+(next?(next[0]-p)+' pts para '+next[1]:'Nivel máximo')+'</span></div><div class="prog"><i style="width:'+pct+'%"></i></div>'+
+ '<div class="sec"><h2>Misiones cerca</h2><a href="#misiones">Todas</a></div><div class="hscroll">'+db.misiones.filter(m=>!isDone(m)).map(m=>'<button class="mini" data-go="#mision-'+m.id+'"><img src="'+IMG[m.img]+'" alt=""><div><b>'+esc(m.t)+'</b><span class="sub">'+m.dist+' · <span style="color:var(--lime)">+'+m.pts+'</span></span></div></button>').join('')+'</div>'+
+ '<div class="sec"><h2>Novedades</h2><a href="#comunidad">Comunidad</a></div>'+db.historias.slice(0,2).map(h=>'<div class="news"><span class="av">'+ini(h.quien)+'</span><div style="flex:1;font-size:13px"><b>'+esc(h.quien.split(' ')[0])+'</b> cumplió '+esc(M(h.mision).t)+'<div class="sub">'+esc(h.cuando)+'</div></div></div>').join('')+'<p class="sample">Datos de ejemplo. El mapa real será satelital, con este estilo.</p>';
+}
+
+/* ---------- Misiones ---------- */
+function renderMisiones(){
+ const f=ui.mfil;const list=db.misiones.filter(m=>f==='todas'||(f==='hechas'?isDone(m):m.tipo===f));
+ $('#s-misiones').innerHTML='<div class="head"><h1>Misiones</h1><button class="ibtn" data-act="bell" aria-label="Notificaciones">'+IC.bell+bellBadge()+'</button></div>'+
+ '<div class="seg" role="group" aria-label="Vista"><button data-act="mview" data-v="lista" aria-pressed="'+(ui.mview==='lista')+'">Lista</button><button data-act="mview" data-v="mapa" aria-pressed="'+(ui.mview==='mapa')+'">Mapa</button></div>'+
+ '<div class="chips">'+[['todas','Todas'],['libre','Gratis'],['aliada','Aliadas'],['base','Comercios'],['hechas','Cumplidas']].map(([v,l])=>'<button class="chip" data-act="mfil" data-v="'+v+'" aria-pressed="'+(f===v)+'">'+l+'</button>').join('')+'</div><div style="height:12px"></div>'+
+ (ui.mview==='mapa'?'<div class="minimap">'+mapHTML(true)+'</div><p class="sample pad">Tocá un punto para ver la misión.</p>':
+ '<div class="pad">'+(list.length?list.map(m=>{const n=m.pasos.filter((_,i)=>stepDone(m,i)).length;return '<button class="card" data-go="#mision-'+m.id+'"><img src="'+IMG[m.img]+'" alt=""><div class="body">'+tagT(m.tipo)+'<h3>'+esc(m.t)+'</h3><span class="sub">'+esc(m.zona)+' · '+m.dist+' · '+(isDone(m)?'<span style="color:var(--lime)">Cumplida</span>':n+'/'+m.pasos.length+' pasos')+'</span></div><span class="pts">+'+m.pts+'</span></button>'}).join(''):'<p class="sub" style="text-align:center;padding:30px">Todavía no hay misiones acá. ¡Salí a buscarlas!</p>')+'</div>');
+}
+function renderMision(id){
+ const m=M(id);if(!m)return go('#misiones');
+ const done=isDone(m);let first=-1;m.pasos.forEach((_,i)=>{if(first<0&&!stepDone(m,i))first=i});
+ const ins=INS[m.ins];
+ $('#s-mision').innerHTML='<div class="cover"><img src="'+IMG[m.img]+'" alt="'+esc(m.t)+'"><a class="ibtn" style="left:14px" href="#misiones" aria-label="Volver">'+IC.back+'</a><button class="ibtn" style="right:14px" data-act="bell" aria-label="Notificaciones">'+IC.bell+bellBadge()+'</button></div>'+
+ '<div class="bodyx">'+tagT(m.tipo)+'<h1>'+esc(m.t)+'</h1><p class="sub" style="margin:-6px 0 0">'+esc(m.res)+'</p>'+
+ '<div class="facts"><div><b>'+m.dist+'</b><span>'+esc(m.zona)+'</span></div><div><b style="color:var(--lime)">+'+m.pts+'</b><span>puntos</span></div><div><b>'+m.hoy+'</b><span>misioneros hoy</span></div></div>'+
+ '<div class="reward"><span class="bdg got" style="flex:none"><i style="width:48px;height:48px">'+ins[1]+'</i></span><div><b>Recompensa</b><div class="sub">+'+m.pts+' puntos e insignia '+ins[0]+(m.act?' · precio misionero en '+esc(A(m.act).partner):'')+'</div></div></div>'+
+ '<h2 style="font-size:19px">Pasos</h2><div class="steps">'+m.pasos.map((s,i)=>{const ok=stepDone(m,i),lock=!ok&&i!==first;const sh=ui.sel['h'+m.id+i];
+  return '<div class="step'+(ok?' done':'')+(lock?' lock':'')+'"><div class="row"><span class="num">'+(ok?IC.check.replace('aria-hidden','style="width:16px;height:16px" aria-hidden'):i+1)+'</span><div style="flex:1"><b style="font-size:15px">'+esc(s.t)+'</b>'+(lock?'<div class="sub">Se desbloquea con el paso anterior</div>':'')+'</div></div>'+
+  (!ok&&!lock?(sh?'<div class="hint">Pista: '+esc(s.p)+'</div>':'')+'<div style="display:flex;gap:8px;flex-wrap:wrap">'+ckBtn(m,s,i)+(sh?'':'<button class="btn sm" data-act="hint" data-v="'+m.id+'|'+i+'">Ver pista</button>')+'</div>':'')+
+  (ok&&db.fotos[m.id+i]?'<img src="'+db.fotos[m.id+i]+'" alt="Tu foto" style="width:100%;border-radius:12px;max-height:200px;object-fit:cover">':'')+'</div>'}).join('')+'</div>'+
+ (done?'<div class="reward" style="border-style:solid"><span style="color:var(--lime)">'+IC.check.replace('aria-hidden','style="width:28px;height:28px" aria-hidden')+'</span><div><b>¡Misión cumplida!</b><div class="sub">Mirá el álbum de recuerdos de esta misión.</div></div></div><a class="btn block" style="display:grid;place-items:center;text-decoration:none" href="#comunidad">Ver álbum y comunidad</a>':'')+
+ (m.act&&!done?'<a class="btn block clay" style="display:grid;place-items:center;text-decoration:none" href="#actividad-'+m.act+'">Ver actividad · '+money(A(m.act).precio)+'</a>':'')+'<div style="height:10px"></div></div>';
+}
+function ckBtn(m,s,i){
+ const v=m.id+'|'+i;
+ if(s.ck==='reserva')return '<a class="btn sm pri" style="display:grid;place-items:center;text-decoration:none" href="#actividad-'+m.act+'">Reservar · pagás allá</a>';
+ if(s.ck==='gps')return '<button class="btn sm pri" data-act="gps" data-v="'+v+'">'+'Estoy acá</button>';
+ if(s.ck==='qr')return '<button class="btn sm pri" data-act="ckqr" data-v="'+v+'">Escanear QR</button>';
+ if(s.ck==='foto')return '<label class="btn sm pri" style="display:grid;place-items:center;cursor:pointer">Subir foto<input type="file" accept="image/*" data-foto="'+v+'" style="display:none"></label>';
+ if(s.ck==='clave')return '<button class="btn sm pri" data-act="clave" data-v="'+v+'">Responder</button>';
+}
+function completeStep(m,i){
+ db.progreso[m.id]=db.progreso[m.id]||[];if(!db.progreso[m.id].includes(i))db.progreso[m.id].push(i);
+ if(m.pasos.every((_,k)=>stepDone(m,k))&&!isDone(m)){win(m)}else{toast('Paso cumplido');chime(1)}
+ save();route();
+}
+function win(m){
+ const before=nivelIdx(db.me.puntos);db.me.cumplidas.push(m.id);db.me.puntos+=m.pts;
+ const nuevo=!db.me.insignias.includes(m.ins);if(nuevo)db.me.insignias.push(m.ins);
+ if(!db.me.insignias.includes('primera'))db.me.insignias.push('primera');
+ const after=nivelIdx(db.me.puntos);
+ db.notis.unshift({id:'n'+Date.now(),tipo:'logro',txt:'Cumpliste '+m.t+': +'+m.pts+' puntos'+(nuevo?' e insignia '+INS[m.ins][0]:'')+'.',go:'#yo',nueva:true});
+ $('#winp').innerHTML='<div class="seal">'+IC.check+'</div><h1 style="font-size:32px">¡Misión cumplida!</h1><p style="margin:0">'+esc(m.t)+'</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><span class="tag t-libre" style="font-size:15px;padding:8px 14px">+'+m.pts+' puntos</span>'+(nuevo?'<span class="tag t-aliada" style="font-size:15px;padding:8px 14px">Insignia: '+INS[m.ins][0]+'</span>':'')+'</div>'+
+ (after>before?'<p style="margin:0;color:var(--gold);font-weight:600">Subiste de nivel: ahora sos '+NIV[after][1]+'</p>':'<p class="sub" style="margin:0">'+(NIV[after+1]?(NIV[after+1][0]-db.me.puntos)+' puntos para '+NIV[after+1][1]:'Sos Misionero de Ley')+'</p>')+
+ '<button class="btn pri block" data-act="share" data-v="'+m.id+'">Contarlo en Comunidad</button><button class="btn block" data-act="closewin">Seguir explorando</button>';
+ const c=$('#conf');c.innerHTML=Array.from({length:40},(_,k)=>'<i style="left:'+(k*2.5)+'%;background:'+['#C6F06B','#E07A4F','#E9C877','#EEF3EE'][k%4]+';animation-delay:'+(k%10)*.06+'s"></i>').join('');
+ $('#win').classList.add('on');chime(3);
+}
+
+/* ---------- Actividades ---------- */
+function renderActividades(){
+ const f=ui.afil;const list=db.acts.filter(a=>f==='todas'||(f==='hoy'?a.horas.some(h=>libres(a,dk(today),h)>0):a.zona===f));
+ $('#s-actividades').innerHTML='<div class="head"><h1>Actividades</h1><a class="btn sm" style="display:grid;place-items:center;text-decoration:none" href="#reservas">Mis reservas ('+db.reservas.filter(r=>r.estado==='confirmada').length+')</a></div>'+
+ '<div class="chips">'+[['todas','Todas'],['hoy','Con lugar hoy'],['Oberá','Oberá'],['Posadas','Posadas'],['El Soberbio','El Soberbio']].map(([v,l])=>'<button class="chip" data-act="afil" data-v="'+v+'" aria-pressed="'+(f===v)+'">'+l+'</button>').join('')+'</div><div style="height:12px"></div><div class="pad">'+
+ list.map(a=>'<button class="big" data-go="#actividad-'+a.id+'"><img src="'+IMG[a.img]+'" alt="'+esc(a.t)+'"><div class="body"><div style="display:flex;justify-content:space-between;gap:8px"><span class="sub">'+esc(a.partner)+' · '+esc(a.zona)+'</span><span class="sub" style="display:flex;gap:4px;align-items:center;color:var(--gold)">'+IC.star.replace('aria-hidden','style="width:14px;height:14px" aria-hidden')+a.rating+'</span></div><h3 style="font-size:20px">'+esc(a.t)+'</h3><div style="display:flex;justify-content:space-between;align-items:center"><div class="price"><b>'+money(a.precio)+'</b><s>'+money(a.normal)+'</s></div><span class="sub">'+a.dur+'</span></div>'+(a.mision?'<span class="tag t-libre" style="align-self:flex-start">Incluye misión '+esc(M(a.mision).t)+'</span>':'')+'</div></button>').join('')+'<p class="sample">Precios y opiniones de ejemplo.</p></div>';
+}
+function renderActividad(id){
+ const a=A(id);if(!a)return go('#actividades');
+ const days=[0,1,2,3,4,5].map(n=>dk(addD(n)));
+ const s=ui.sel[a.id]||{};
+ $('#s-actividad').innerHTML='<div class="cover"><img src="'+IMG[a.img]+'" alt="'+esc(a.t)+'"><a class="ibtn" style="left:14px" href="#actividades" aria-label="Volver">'+IC.back+'</a></div>'+
+ '<div class="bodyx"><span class="sub">'+esc(a.partner)+' · '+esc(a.zona)+'</span><h1>'+esc(a.t)+'</h1>'+
+ '<div class="facts"><div><b>'+a.dur+'</b><span>duración</span></div><div><b style="color:var(--gold)">'+a.rating+'</b><span>'+a.ops+' opiniones</span></div><div><b>'+a.cupo+'</b><span>lugares por turno</span></div></div>'+
+ '<p style="margin:0">'+esc(a.desc)+'</p>'+(a.mision?'<a class="reward" href="#mision-'+a.mision+'" style="text-decoration:none;color:var(--ink)"><span style="color:var(--lime)">'+IC.star+'</span><div><b>Incluye la misión '+esc(M(a.mision).t)+'</b><div class="sub">+'+M(a.mision).pts+' puntos y un objetivo secreto</div></div></a>':'')+
+ '<h2 style="font-size:19px">Elegí tu turno</h2><div class="turnos">'+days.flatMap(f=>a.horas.map(h=>{const l=libres(a,f,h);return '<button class="turno" data-act="turno" data-v="'+a.id+'|'+f+'|'+h+'" aria-pressed="'+(s.f===f&&s.h===h)+'"'+(l<=0?' disabled':'')+'><b>'+fd(f)+'</b><small>'+h+' · '+(l>0?l+' lugares':'Completo')+'</small></button>'})).join('')+'</div>'+
+ '<div style="display:flex;justify-content:space-between;align-items:center"><b>Personas</b><div class="stepper"><button data-act="pers" data-v="-1" aria-label="Menos">−</button><b style="font-size:18px;width:20px;text-align:center">'+ui.pers+'</b><button data-act="pers" data-v="1" aria-label="Más">+</button></div></div>'+
+ '<div class="ok3"><span>'+IC.check+'Reservás tu lugar sin pagar</span><span>'+IC.check+'Pagás allá, directo a '+esc(a.partner)+'</span><span>'+IC.check+'¿Cambio de planes? Cancelás con un toque</span></div>'+
+ '<div class="sticky"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px"><span class="sub">Precio misionero · '+ui.pers+' pers.</span><div class="price"><b>'+money(a.precio*ui.pers)+'</b><s>'+money(a.normal*ui.pers)+'</s></div></div><button class="btn pri block" data-act="reservar" data-v="'+a.id+'"'+(s.f?'':' disabled style="opacity:.5"')+'>'+(s.f?'Reservar '+fd(s.f)+' '+s.h:'Elegí un turno')+'</button></div></div>';
+}
+function qrSVG(code){let h=0;for(const c of code)h=(h*31+c.charCodeAt(0))>>>0;const N=25;let r='';
+ const fin=(x,y)=>'<rect x="'+x+'" y="'+y+'" width="7" height="7" fill="#0B110E"/><rect x="'+(x+1)+'" y="'+(y+1)+'" width="5" height="5" fill="#EEF3EE"/><rect x="'+(x+2)+'" y="'+(y+2)+'" width="3" height="3" fill="#0B110E"/>';
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){if((x<8&&y<8)||(x>N-9&&y<8)||(x<8&&y>N-9))continue;h=(h*1103515245+12345)>>>0;if(h%7<3)r+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="#0B110E"/>'}
+ return '<svg viewBox="-1 -1 27 27" role="img" aria-label="Código QR '+esc(code)+'">'+r+fin(0,0)+fin(N-7,0)+fin(0,N-7)+'</svg>'}
+function renderReservas(){
+ const rs=db.reservas.slice().sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
+ $('#s-reservas').innerHTML='<div class="head"><a class="ibtn" href="#actividades" aria-label="Volver">'+IC.back+'</a><h1 style="flex:1">Mis reservas</h1></div><div class="pad">'+
+ (rs.length?rs.map(r=>{const a=A(r.act);const c=r.estado==='cancelada';return '<div class="step" style="margin-bottom:12px'+(c?';opacity:.55':'')+'"><div style="display:flex;gap:12px;align-items:center"><img src="'+IMG[a.img]+'" alt="" style="width:64px;height:64px;border-radius:14px;object-fit:cover"><div style="flex:1"><b>'+esc(a.t)+'</b><div class="sub">'+fd(r.fecha)+' · '+r.hora+' · '+r.pers+' pers.</div><div class="sub">'+(c?'Cancelada':'Confirmada · pagás allá '+money(a.precio*r.pers))+'</div></div></div>'+
+  (c?'':'<div style="display:flex;gap:8px"><button class="btn sm pri" data-act="verqr" data-v="'+r.id+'">Ver QR</button><a class="btn sm" style="display:grid;place-items:center;text-decoration:none" href="#actividad-'+a.id+'">Cambiar turno</a><button class="btn sm" data-act="cancelar" data-v="'+r.id+'">Cancelar</button></div>')+'</div>'}).join(''):'<p class="sub" style="text-align:center;padding:40px 0">Todavía no reservaste nada. Las actividades suman misiones.</p>')+'</div>';
+}
+
+/* ---------- Yo ---------- */
+function renderYo(){
+ const me=db.me,p=me.puntos,i=nivelIdx(p),next=NIV[i+1],pct=next?Math.round((p-NIV[i][0])/(next[0]-NIV[i][0])*100):100;
+ const mate=['mate'].filter(x=>me.insignias.includes(x)).length+1,tierra=['polvo','pies','baqueano'].filter(x=>me.insignias.includes(x)).length+1;
+ const segs=(n,c)=>'<div class="segs">'+[0,1,2,3,4].map(k=>'<i style="'+(k<n?'background:'+c:'')+'"></i>').join('')+'</div>';
+ const lista=OTROS.filter(o=>ui.rank==='temporada'||o[1]==='Posadas').concat([[me.nombre+' (vos)','Posadas',p,1]]).sort((a,b)=>b[2]-a[2]);
+ $('#s-yo').innerHTML='<div class="head"><h1>Yo</h1><button class="ibtn" data-act="bell" aria-label="Notificaciones">'+IC.bell+bellBadge()+'</button></div><div class="pad">'+
+ '<div class="lvlcard"><img src="'+IMG.tierra+'" alt=""><div><span class="sub" style="color:#DDE5DF">Tu nivel</span><h1>'+NIV[i][1]+'</h1><span style="color:#DDE5DF;font-size:14px">'+(next?'Te faltan '+(next[0]-p)+' puntos para ser '+next[1]+'.':'Llegaste. Sos de acá.')+'</span><div class="prog" style="margin-top:6px"><i style="width:'+pct+'%"></i></div></div></div>'+
+ '<div style="height:14px"></div><div class="ladder">'+NIV.map(([,n],k)=>'<div class="'+(k<i?'y':k===i?'y c':'')+(k===4?' ley':'')+'"><i></i>'+n+'</div>').join('')+'</div>'+
+ '<div style="height:14px"></div><div class="tiles"><div class="tile"><b>'+p+'</b><span>puntos</span></div><div class="tile"><b style="color:var(--clay)">'+me.racha+'</b><span>días de racha</span></div><div class="tile"><b>'+me.cumplidas.length+'</b><span>misiones</span></div></div>'+
+ '<div class="sec"><h2>Caminos</h2></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="path"><span class="sub">Camino del Mate</span><b>'+['Mate Lavado','Primer Mate','Mate Amargo','Cebador','Cebador de Ley'][mate-1]+'</b>'+segs(mate,'#7FD3A0')+'</div><div class="path" style="background:rgba(224,122,79,.1);border-color:rgba(224,122,79,.3)"><span class="sub" style="color:var(--claysoft)">Tierra Colorada</span><b>'+['Zapatillas Blancas','Primer Polvo','Pies Colorados','Colorado','Colorado de Alma'][Math.min(tierra,5)-1]+'</b>'+segs(tierra,'var(--clay)')+'</div></div>'+
+ '<div class="sec"><h2>Insignias</h2><span class="sub">'+me.insignias.length+' de '+Object.keys(INS).length+'</span></div><div class="badges">'+Object.entries(INS).map(([k,[n,ic]])=>'<div class="bdg'+(me.insignias.includes(k)?' got':'')+'"><i>'+ic+'</i>'+n+'</div>').join('')+'</div>'+
+ '<div class="sec"><h2>Ranking</h2></div><div class="seg" style="margin:0 0 8px" role="group" aria-label="Ranking"><button data-act="rank" data-v="ciudad" aria-pressed="'+(ui.rank==='ciudad')+'">Tu zona</button><button data-act="rank" data-v="temporada" aria-pressed="'+(ui.rank==='temporada')+'">Temporada verano</button></div>'+
+ lista.slice(0,6).map((o,k)=>'<div class="rank'+(o[3]?' me2':'')+'"><span class="pos">'+(k+1)+'</span><span class="av">'+ini(o[0])+'</span><div style="flex:1"><b style="font-size:14px">'+esc(o[0])+'</b><div class="sub">'+nivel(o[2])+'</div></div><b>'+o[2].toLocaleString('es-AR')+'</b></div>').join('')+
+ '<div class="sec"><h2>Más</h2></div><div class="menu"><a href="#comunidad"><span>Comunidad y álbumes</span>'+IC.users.replace('aria-hidden','style="width:20px;height:20px" aria-hidden')+'</a><a href="#reservas"><span>Mis reservas</span>'+IC.cal.replace('aria-hidden','style="width:20px;height:20px" aria-hidden')+'</a><a href="#perfil"><span>Perfil y preferencias</span>'+IC.back.replace('aria-hidden','style="width:20px;height:20px;transform:rotate(180deg)" aria-hidden')+'</a></div><p class="sample">Ranking con misioneros de ejemplo.</p></div>';
+}
+function renderPerfil(){
+ const me=db.me;const ints=['Agua','Monte','Sabores','Historia','Fotografía','Noche'];
+ const hist=me.cumplidas.map(id=>M(id)).filter(Boolean);
+ $('#s-perfil').innerHTML='<div class="head"><a class="ibtn" href="#yo" aria-label="Volver">'+IC.back+'</a><h1 style="flex:1">Perfil</h1></div><div class="pad" style="display:flex;flex-direction:column;gap:14px">'+
+ '<div style="display:flex;gap:14px;align-items:center"><span class="av" style="width:64px;height:64px;border-radius:32px;font-size:20px;background:var(--lime);color:#0B110E">'+ini(me.nombre)+'</span><div><h2 style="font-size:22px">'+esc(me.nombre)+'</h2><span class="sub">@'+esc(me.user)+' · de '+esc(me.origen)+'</span></div></div>'+
+ '<div class="f"><label for="pn">Nombre</label><input id="pn" value="'+esc(me.nombre)+'" data-in="nombre"></div><div class="f"><label for="pu">Usuario (para que te mencionen con @)</label><input id="pu" value="'+esc(me.user)+'" data-in="user"></div>'+
+ '<div><b>Lo que te gusta</b><div class="sub" style="margin-bottom:8px">Usamos esto para sugerirte misiones.</div><div style="display:flex;flex-wrap:wrap;gap:8px">'+ints.map(t=>'<button class="chip" data-act="int" data-v="'+t+'" aria-pressed="'+me.intereses.includes(t)+'">'+t+'</button>').join('')+'</div></div>'+
+ '<div class="menu"><button data-act="tog" data-v="mails" role="switch" aria-checked="'+me.mails+'"><span>Recibir novedades por mail</span><b style="color:'+(me.mails?'var(--lime)':'var(--soft)')+'">'+(me.mails?'Sí':'No')+'</b></button><button data-act="tog" data-v="sonido" role="switch" aria-checked="'+me.sonido+'"><span>Sonidos al cumplir misiones</span><b style="color:'+(me.sonido?'var(--lime)':'var(--soft)')+'">'+(me.sonido?'Sí':'No')+'</b></button></div>'+
+ '<div><b>Historial</b>'+(hist.length?hist.map(m=>'<div class="news"><img src="'+IMG[m.img]+'" alt="" style="width:44px;height:44px;border-radius:12px;object-fit:cover"><div style="flex:1"><b style="font-size:14px">'+esc(m.t)+'</b><div class="sub">'+esc(m.zona)+'</div></div><span class="pts">+'+m.pts+'</span></div>').join(''):'<p class="sub">Todavía no cumpliste misiones.</p>')+'</div>'+
+ '<button class="btn" data-act="reset">Reiniciar datos de ejemplo</button></div>';
+}
+
+/* ---------- Comunidad ---------- */
+const withMentions=t=>esc(t).replace(/@([a-z0-9_]+)/gi,'<span class="mention">@$1</span>');
+function renderComunidad(){
+ const draft=ui.draft||'';const users=['sofi','tomas','martin','juan','vale'];
+ const q=(draft.match(/@([a-z0-9_]*)$/i)||[])[1];
+ $('#s-comunidad').innerHTML='<div class="head"><a class="ibtn" href="#yo" aria-label="Volver">'+IC.back+'</a><h1 style="flex:1">Comunidad</h1><button class="ibtn" data-act="bell" aria-label="Notificaciones">'+IC.bell+bellBadge()+'</button></div><div class="pad">'+
+ '<form class="compose" data-form="story"><label for="st" class="sub">Contá tu misión</label><textarea id="st" data-in="draft" placeholder="¿Qué te pasó? Mencioná a alguien con @">'+esc(draft)+'</textarea>'+
+ (q!==undefined?'<div class="sugg">'+users.filter(u=>u.startsWith(q.toLowerCase())).map(u=>'<button type="button" class="chip" data-act="mention" data-v="'+u+'">@'+u+'</button>').join('')+'</div>':'')+
+ (ui.draftImg?'<img src="'+ui.draftImg+'" alt="Foto adjunta" style="width:100%;border-radius:14px;max-height:200px;object-fit:cover">':'')+
+ '<div style="display:flex;gap:8px;justify-content:space-between"><label class="btn sm" style="display:flex;gap:6px;align-items:center;cursor:pointer">'+IC.cam.replace('aria-hidden','style="width:16px;height:16px" aria-hidden')+'Foto<input type="file" accept="image/*" data-storyimg="1" style="display:none"></label><button class="btn sm pri" type="submit">Publicar</button></div></form>'+
+ db.historias.map(h=>'<article class="story"><header><span class="av">'+ini(h.quien)+'</span><div style="flex:1"><b style="font-size:14px">'+esc(h.quien)+'</b><div class="sub">'+esc(M(h.mision)?.t||'')+' · '+esc(h.cuando)+'</div></div></header><img class="ph" src="'+(h.img.startsWith('blob:')||h.img.startsWith('data:')?h.img:IMG[h.img])+'" alt="Foto de '+esc(h.quien)+'"><p>'+withMentions(h.txt)+'</p><footer><button class="like" data-act="like" data-v="'+h.id+'" aria-pressed="'+h.liked+'">'+IC.heart+h.likes+'</button></footer></article>').join('')+
+ '<div class="sec"><h2>Álbumes de recuerdos</h2></div>'+Object.entries(db.album).map(([mid,ph])=>'<div style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>'+esc(M(mid).t)+'</b><button class="btn sm" data-act="dl" aria-label="Descargar álbum en alta calidad">'+IC.down.replace('aria-hidden','style="width:16px;height:16px" aria-hidden')+'</button></div><div class="album">'+ph.map(p=>'<button data-act="dl" aria-label="Ver foto"><img src="'+(p.startsWith('blob:')||p.startsWith('data:')?p:IMG[p])+'" alt=""></button>').join('')+'</div></div>').join('')+'<p class="sample">Historias y fotos de ejemplo.</p></div>';
+}
+
+/* ---------- Notificaciones y paneles ---------- */
+const bellBadge=()=>{const n=db.notis.filter(x=>x.nueva).length;return n?'<span class="badge">'+n+'</span>':''};
+function renderBell(){
+ $('#bell1').innerHTML=IC.bell+bellBadge();
+ const icn={mision:IC.pin,mencion:IC.at,reserva:IC.cal,logro:IC.star};
+ $('#bubble').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px 8px"><b>Notificaciones</b><button class="btn sm" style="height:32px" data-act="readall">Marcar leídas</button></div>'+db.notis.slice(0,6).map(n=>'<button class="noti'+(n.nueva?' new':'')+'" data-act="noti" data-v="'+n.id+'"><i style="color:'+(n.tipo==='logro'?'var(--gold)':n.tipo==='mencion'?'var(--lime)':'var(--ink)')+'">'+icn[n.tipo]+'</i><span style="font-size:13px">'+esc(n.txt)+'</span></button>').join('');
+}
+function openOv(html){$('#ovp').innerHTML=html;$('#ov').classList.add('on');const f=$('#ovp input,#ovp button');if(f)f.focus()}
+const closeOv=()=>$('#ov').classList.remove('on');
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
+let ac;function chime(n){if(!db.me.sonido)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const notes=n>1?[523,659,784,1046]:[660,880];notes.forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*.11;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.45);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.5)})}catch(e){}}
+
+/* ---------- Rutas ---------- */
+const SCR=['mapa','misiones','actividades','yo','mision','actividad','reservas','perfil','comunidad'];
+function go(h){location.hash=h}
+function route(){
+ const h=location.hash.slice(1)||'mapa';const [s,id]=h.split(/-(.+)/);const scr=SCR.includes(s)?s:'mapa';
+ document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.id==='s-'+scr));
+ const tab={mision:'misiones',actividad:'actividades',reservas:'actividades',perfil:'yo',comunidad:'yo'}[scr]||scr;
+ document.querySelectorAll('nav.bar a').forEach(a=>{if(a.dataset.tab===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ ({mapa:renderMapa,misiones:renderMisiones,actividades:renderActividades,yo:renderYo,mision:()=>renderMision(id),actividad:()=>renderActividad(id),reservas:renderReservas,perfil:renderPerfil,comunidad:renderComunidad})[scr]();
+ renderBell();
+}
+let lastHash=location.hash;
+window.addEventListener('hashchange',()=>{const sc=location.hash!==lastHash;lastHash=location.hash;$('#bubble').classList.remove('on');route();if(sc){const s=document.querySelector('.screen.on');if(s)s.scrollTop=0}});
+
+/* ---------- Acciones ---------- */
+const ACT={
+ sheet:(v,t)=>{ui.sheet=!ui.sheet;if(ui.sheet&&ui.pin){ui.pin=null;$('#peek').innerHTML=''}$('#sheet').classList.toggle('open',ui.sheet);t.setAttribute('aria-expanded',ui.sheet)},
+ pin:v=>{if(location.hash.startsWith('#misiones')){go('#mision-'+v);return}ui.pin=ui.pin===v?null:v;renderMapa()},
+ bell:()=>{renderBell();$('#bubble').classList.toggle('on')},
+ readall:()=>{db.notis.forEach(n=>n.nueva=false);save();route();$('#bubble').classList.add('on')},
+ noti:v=>{const n=db.notis.find(x=>x.id===v);n.nueva=false;save();$('#bubble').classList.remove('on');if(location.hash===n.go)route();else go(n.go)},
+ mfil:v=>{ui.mfil=v;renderMisiones()},mview:v=>{ui.mview=v;renderMisiones()},afil:v=>{ui.afil=v;renderActividades()},rank:v=>{ui.rank=v;renderYo()},
+ hint:v=>{const [m,i]=v.split('|');ui.sel['h'+m+i]=true;renderMision(m)},
+ gps:(v,t)=>{const [mid,i]=v.split('|');t.disabled=true;t.textContent='Buscando tu ubicación…';setTimeout(()=>{toast('¡Llegaste! Estás a 30 m');completeStep(M(mid),+i)},1100)},
+ ckqr:v=>{const [mid,i]=v.split('|');const s=M(mid).pasos[i];openOv('<h2 style="font-size:22px">Escanear QR</h2><p class="sub" style="margin:0">En la app real se abre la cámara. Para probar, escribí el código: <b>'+esc(s.code)+'</b></p><form data-form="qr" data-v="'+v+'" style="display:flex;flex-direction:column;gap:12px"><div class="f"><label for="qrin">Código</label><input id="qrin" name="c" autocomplete="off" style="text-transform:uppercase"></div><button class="btn pri block">Validar</button></form><button class="btn block" data-act="close">Cancelar</button>')},
+ clave:v=>{const [mid,i]=v.split('|');openOv('<h2 style="font-size:22px">Tu respuesta</h2><p class="sub" style="margin:0">'+esc(M(mid).pasos[i].t)+'</p><form data-form="clave" data-v="'+v+'" style="display:flex;flex-direction:column;gap:12px"><div class="f"><label for="clin">Respuesta</label><input id="clin" name="c" autocomplete="off"></div><button class="btn pri block">Responder</button></form><button class="btn block" data-act="close">Cancelar</button>')},
+ close:closeOv,
+ closewin:()=>{$('#win').classList.remove('on');route()},
+ share:v=>{$('#win').classList.remove('on');ui.draft='¡Misión cumplida! '+M(v).t+' ';ui.draftMision=v;go('#comunidad')},
+ turno:v=>{const [a,f,h]=v.split('|');ui.sel[a]={f,h};renderActividad(a)},
+ pers:v=>{ui.pers=Math.max(1,Math.min(8,ui.pers+(+v)));const id=location.hash.split(/-(.+)/)[1];renderActividad(id)},
+ reservar:v=>{const a=A(v),s=ui.sel[v];if(!s||!s.f)return;if(libres(a,s.f,s.h)<ui.pers){toast('No quedan '+ui.pers+' lugares en ese turno');return}
+  const old=db.reservas.find(r=>r.act===v&&r.estado==='confirmada');if(old)old.estado='cancelada';
+  const r={id:'r'+Date.now(),act:v,fecha:s.f,hora:s.h,pers:ui.pers,estado:'confirmada',qr:'QR-'+Math.random().toString(36).slice(2,6).toUpperCase()};db.reservas.push(r);
+  db.notis.unshift({id:'n'+Date.now(),tipo:'reserva',txt:a.partner+' confirmó tu reserva: '+fd(r.fecha)+' '+r.hora+'.',go:'#reservas',nueva:true});save();chime(1);
+  openOv('<div class="seal" style="align-self:center;width:80px;height:80px">'+IC.check+'</div><h2 style="font-size:24px;text-align:center">¡Lugar reservado!</h2><p style="text-align:center;margin:0">'+esc(a.t)+' · '+fd(r.fecha)+' '+r.hora+' · '+r.pers+' pers.</p><p class="sub" style="text-align:center;margin:0">Pagás allá '+money(a.precio*r.pers)+'. Mostrá este QR al llegar.</p><div class="qrbox">'+qrSVG(r.qr)+'</div><span class="sub" style="text-align:center">'+r.qr+'</span>'+(old?'<p class="sub" style="text-align:center;margin:0">Tu turno anterior quedó cancelado.</p>':'')+'<a class="btn pri block" style="display:grid;place-items:center;text-decoration:none" href="#reservas" data-act="close">Ver mis reservas</a>'+(a.mision?'<a class="btn block" style="display:grid;place-items:center;text-decoration:none" href="#mision-'+a.mision+'" data-act="close">Ir a la misión</a>':''))},
+ verqr:v=>{const r=db.reservas.find(x=>x.id===v),a=A(r.act);openOv('<h2 style="font-size:22px;text-align:center">'+esc(a.t)+'</h2><p class="sub" style="text-align:center;margin:0">'+fd(r.fecha)+' · '+r.hora+' · '+r.pers+' pers.</p><div class="qrbox">'+qrSVG(r.qr)+'</div><span class="sub" style="text-align:center">'+r.qr+' · El aliado lo escanea para marcar tu asistencia</span><button class="btn block" data-act="close">Listo</button>')},
+ cancelar:v=>{openOv('<h2 style="font-size:22px">¿Cancelar la reserva?</h2><p class="sub" style="margin:0">No pasa nada. Se libera el lugar para otro misionero.</p><button class="btn pri block" data-act="cancelOk" data-v="'+v+'">Sí, cancelar</button><button class="btn block" data-act="close">Volver</button>')},
+ cancelOk:v=>{db.reservas.find(x=>x.id===v).estado='cancelada';save();closeOv();route();toast('Reserva cancelada, sin cargo')},
+ qr:()=>{const pend=db.misiones.filter(m=>!isDone(m)&&m.pasos.some((s,i)=>s.ck==='qr'&&!stepDone(m,i)));openOv('<h2 style="font-size:22px;text-align:center">Tu QR misionero</h2><p class="sub" style="text-align:center;margin:0">Mostralo en cualquier base aliada para canjes y check-in.</p><div class="qrbox">'+qrSVG('LUCIA-'+db.me.puntos)+'</div><span class="sub" style="text-align:center">@'+esc(db.me.user)+' · '+nivel(db.me.puntos)+'</span>'+(pend.length?'<b>Escanear el QR de un lugar</b>'+pend.map(m=>{const i=m.pasos.findIndex((s,k)=>s.ck==='qr'&&!stepDone(m,k));return '<button class="btn block" data-act="ckqr" data-v="'+m.id+'|'+i+'">'+esc(m.t)+'</button>'}).join(''):'')+'<button class="btn block" data-act="close">Cerrar</button>')},
+ like:v=>{const h=db.historias.find(x=>x.id===v);h.liked=!h.liked;h.likes+=h.liked?1:-1;save();renderComunidad()},
+ mention:v=>{ui.draft=(ui.draft||'').replace(/@([a-z0-9_]*)$/i,'@'+v+' ');renderComunidad();const t=$('#st');t.focus();t.setSelectionRange(t.value.length,t.value.length)},
+ dl:()=>toast('En la app real se descarga en alta calidad'),
+ int:v=>{const a=db.me.intereses;const k=a.indexOf(v);k<0?a.push(v):a.splice(k,1);save();renderPerfil()},
+ tog:v=>{db.me[v]=!db.me[v];save();renderPerfil()},
+ reset:()=>openOv('<h2 style="font-size:22px">Reiniciar</h2><p class="sub" style="margin:0">Vuelven los datos de ejemplo.</p><button class="btn pri block" data-act="resetOk">Reiniciar</button><button class="btn block" data-act="close">Cancelar</button>'),
+ resetOk:()=>{db=seed();save();closeOv();go('#mapa');route();toast('Datos reiniciados')}
+};
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+ const t=e.target.closest('[data-act]');if(t&&ACT[t.dataset.act]){if(t.tagName!=='A')e.preventDefault();ACT[t.dataset.act](t.dataset.v,t);return}
+ if(e.target.id==='ov')closeOv();
+ if($('#bubble').classList.contains('on')&&!e.target.closest('#bubble'))$('#bubble').classList.remove('on');
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeOv();$('#bubble').classList.remove('on')}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,k=f.dataset.form,val=(new FormData(f).get('c')||'').trim();
+ if(k==='qr'){const [mid,i]=f.dataset.v.split('|');const m=M(mid);if(val.toUpperCase()===m.pasos[i].code){closeOv();completeStep(m,+i)}else toast('Ese código no corresponde a esta misión')}
+ if(k==='clave'){const [mid,i]=f.dataset.v.split('|');const m=M(mid);const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');if(norm(val)===m.pasos[i].clave){closeOv();completeStep(m,+i)}else toast('Casi. Mirá la pista')}
+ if(k==='story'){const txt=(ui.draft||'').trim();if(!txt){toast('Escribí algo primero');return}
+  db.historias.unshift({id:'h'+Date.now(),quien:db.me.nombre,u:db.me.user,img:ui.draftImg||'selva',mision:ui.draftMision||db.me.cumplidas.slice(-1)[0]||'m6',txt,likes:0,liked:false,cuando:'recién'});
+  if(ui.draftImg&&ui.draftMision){(db.album[ui.draftMision]=db.album[ui.draftMision]||[]).unshift(ui.draftImg)}
+  (txt.match(/@([a-z0-9_]+)/gi)||[]).length&&toast('Avisamos a los que mencionaste');
+  ui.draft='';ui.draftImg=null;ui.draftMision=null;save();renderComunidad()}
+});
+document.addEventListener('input',e=>{const k=e.target.dataset.in;if(!k)return;
+ if(k==='draft'){ui.draft=e.target.value;const q=(ui.draft.match(/@([a-z0-9_]*)$/i)||[])[1];if(q!==ui.lastQ){ui.lastQ=q;renderComunidad();const t=$('#st');t.focus();t.setSelectionRange(t.value.length,t.value.length)}}
+ else{db.me[k]=e.target.value;save()}});
+document.addEventListener('change',e=>{
+ const fv=e.target.dataset.foto;if(fv&&e.target.files[0]){const [mid,i]=fv.split('|');const url=URL.createObjectURL(e.target.files[0]);db.fotos[mid+i]=url;(db.album[mid]=db.album[mid]||[]).unshift(url);completeStep(M(mid),+i)}
+ if(e.target.dataset.storyimg&&e.target.files[0]){ui.draftImg=URL.createObjectURL(e.target.files[0]);renderComunidad()}
+});
+route();
+}
+</script>
+</body>
+</html>
