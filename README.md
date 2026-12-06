@@ -1,6 +1,6 @@
 # Misión Cumplida
 
-Prototipo navegable de la app (etapas 1 y 2: misionero y aliado): un juego de turismo por Misiones donde los usuarios cumplen misiones en lugares reales, suben de nivel (de Recién Llegado a Misionero de Ley) y reservan actividades de aliados locales.
+Prototipo navegable de la app (misionero, aliado y administrador): un juego de turismo por Misiones donde los usuarios cumplen misiones en lugares reales, suben de nivel (de Recién Llegado a Misionero de Ley) y reservan actividades de aliados locales.
 
 ## Cómo verlo
 
@@ -8,7 +8,7 @@ Abrí `index.html` en el navegador. Funciona sin instalar nada y usa datos de ej
 
 ## Cómo entrar
 
-Al abrirlo elegís el rol: misionero, aliado o administrador (el panel de administración llega en la etapa 3). Para volver a elegir: Perfil › Cambiar de rol, o en el aliado: Más › Cambiar de rol.
+Al abrirlo elegís el rol: misionero, aliado o administrador. Para volver a elegir: Perfil › Cambiar de rol, o en el aliado: Más › Cambiar de rol.
 
 ## Qué incluye: misionero
 
@@ -28,7 +28,17 @@ Al abrirlo elegís el rol: misionero, aliado o administrador (el panel de admini
 - Ventas y métricas, opiniones con respuesta, misiones patrocinadas y mensajes
 - Botón fijo "Ver como misionero" para revisar cómo queda lo publicado
 
-## Próximas etapas
+## Qué incluye: administración
 
-1. Panel de administración
-2. Conexión a Supabase (login, base de datos, fotos y tiempo real) y publicación
+- Inicio con mapa, números del día y todo lo que hay para revisar
+- Partners: alta, aprobación (Socio Fundador con código), contrato, comisión y estado; pausar un partner lo saca de la app
+- Misiones: crear y editar con pasos y check-in, programar por temporada, pausar y aprobar las propuestas de partners
+- Usuarios: lista, actividad, suspender, moderación de historias y reportes
+- Finanzas: ventas, comisiones y liquidaciones por partner
+- Métricas: activos, misiones cumplidas, conversión de misión a reserva, ciudades y partners top
+- Comunicación: promos en historias, avisos a partners y newsletters, siempre como borrador que aprueba el director
+- Equipo y permisos: módulos por persona (probá entrar como la contadora o el de contenido desde Más)
+
+## Próximo paso
+
+1. Conexión a Supabase (login, base de datos, fotos y tiempo real) y publicación

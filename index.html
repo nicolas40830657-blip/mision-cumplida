@@ -118,7 +118,7 @@ nav.bar .qr svg{width:26px;height:26px}
 .big{position:relative;border-radius:24px;overflow:hidden;background:var(--panel);border:1px solid var(--line);margin-bottom:14px;cursor:pointer;width:100%;padding:0;text-align:left;color:var(--ink)}
 .big img{width:100%;height:190px;object-fit:cover;display:block}
 .big .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
-.price{display:flex;gap:8px;align-items:baseline}.price b{font:600 20px 'Space Grotesk'}.price s{color:#8F9C93;font-size:13px}
+.price{display:flex;gap:8px;align-items:baseline}.price b{font:600 20px 'Space Grotesk',sans-serif}.price s{color:#8F9C93;font-size:13px}
 .cupo{font-size:12px;color:var(--gold)}
 </style>
 <section class="screen" id="s-misiones" aria-label="Misiones"></section>
@@ -168,7 +168,7 @@ nav.bar .qr svg{width:26px;height:26px}
 .ladder .ley{color:var(--gold)}.ladder .ley i{border-color:var(--gold)}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tile{padding:12px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
-.tile b{display:block;font:600 22px 'Space Grotesk'}.tile span{font-size:11px;color:var(--soft)}
+.tile b{display:block;font:600 22px 'Space Grotesk',sans-serif}.tile span{font-size:11px;color:var(--soft)}
 .badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .bdg{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:11px;color:var(--soft)}
 .bdg i{width:56px;height:56px;border-radius:28px;display:grid;place-items:center;background:var(--card);border:1px dashed rgba(255,255,255,.2)}
@@ -252,6 +252,13 @@ nav.bar .qr svg{width:26px;height:26px}
 .vcm svg{width:18px;height:18px;flex:none}
 @media(max-width:400px){.vcm span{display:none}}
 </style>
+<style>
+.f select,.f textarea{min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.f textarea{padding:12px}
+.srch{width:100%;height:48px;border-radius:24px;border:1px solid var(--line);background:var(--panel);padding:0 16px;font-size:16px;margin-bottom:8px}
+a.btn{color:var(--ink)}a.btn.pri,a.btn.clay{color:#0B110E}
+nav.bar a.qr{text-decoration:none}nav.bar a.qr svg{width:26px;height:26px}
+</style>
 <section class="screen" id="s-entrar" aria-label="Entrar"></section>
 <section class="screen" id="s-aliado" aria-label="Panel del aliado"></section>
 <section class="screen" id="s-admin" aria-label="Administración"></section>
@@ -330,8 +337,16 @@ function seed(){return{
   {id:'r5',act:'a1',quien:'Martín Duarte',fecha:dk(addD(-3)),hora:'16:00',pers:3,estado:'asistio',qr:'QR-MD16'},
   {id:'r6',act:'a1',quien:'Valentina Ortiz',fecha:dk(addD(1)),hora:'10:00',pers:4,estado:'confirmada',qr:'QR-VO10'},
   {id:'r7',act:'a1',quien:'Ana Kowalski',fecha:dk(addD(-2)),hora:'11:30',pers:1,estado:'novino',qr:'QR-AK11'},
-  {id:'r8',act:'a1',quien:'Diego Silva',fecha:dk(addD(-5)),hora:'10:00',pers:2,estado:'asistio',qr:'QR-DS10'}
+  {id:'r8',act:'a1',quien:'Diego Silva',fecha:dk(addD(-5)),hora:'10:00',pers:2,estado:'asistio',qr:'QR-DS10'},
+  {id:'r9',act:'a3',quien:'Martín Duarte',fecha:dk(addD(-2)),hora:'09:30',pers:2,estado:'asistio',qr:'QR-MD09'},
+  {id:'r10',act:'a4',quien:'Diego Silva',fecha:dk(addD(-4)),hora:'18:00',pers:3,estado:'asistio',qr:'QR-DS18'},
+  {id:'r11',act:'a4',quien:'Ana Kowalski',fecha:dk(addD(-1)),hora:'18:00',pers:2,estado:'asistio',qr:'QR-AK18'}
  ],
+ socios:[{id:'s1',nombre:'Kayak El Arroyo',rubro:'Actividad',zona:'Oberá',estado:'fundador',comision:1500,contrato:'Firmado',codigo:'MC-K4YK'},{id:'s2',nombre:'Senderos del Monte',rubro:'Actividad',zona:'El Soberbio',estado:'fundador',comision:1500,contrato:'Firmado',codigo:'MC-S3ND'},{id:'s3',nombre:'Cabalgatas Colorado',rubro:'Actividad',zona:'Aristóbulo del Valle',estado:'activo',comision:1500,contrato:'Firmado',codigo:'MC-C4BA'},{id:'s4',nombre:'Lanchas del Río',rubro:'Actividad',zona:'Posadas',estado:'activo',comision:1200,contrato:'Firmado',codigo:'MC-L4NC'},{id:'s5',nombre:'Cervecería Frontera',rubro:'Gastronomía',zona:'Oberá',estado:'pendiente',comision:1000,contrato:'Pendiente',codigo:''},{id:'s6',nombre:'Hostel Tierra Roja',rubro:'Alojamiento',zona:'Puerto Iguazú',estado:'pendiente',comision:1500,contrato:'Pendiente',codigo:''}],
+ usuarios:[{nombre:'Lucía Medina',origen:'Córdoba',puntos:420,misiones:1,reservas:1,ultima:'hoy',dias:0,estado:'activo',mails:true},{nombre:'Martín Duarte',origen:'Oberá',puntos:3120,misiones:24,reservas:6,ultima:'ayer',dias:1,estado:'activo',mails:true},{nombre:'Sofía Benítez',origen:'Posadas',puntos:1620,misiones:12,reservas:4,ultima:'hoy',dias:0,estado:'activo',mails:true},{nombre:'Tomás Krause',origen:'Alemania',puntos:880,misiones:7,reservas:2,ultima:'hace 3 días',dias:3,estado:'activo',mails:false},{nombre:'Ana Kowalski',origen:'Oberá',puntos:540,misiones:5,reservas:0,ultima:'hace 6 días',dias:6,estado:'activo',mails:true},{nombre:'Diego Silva',origen:'Rosario',puntos:300,misiones:3,reservas:1,ultima:'hace 5 días',dias:5,estado:'activo',mails:false},{nombre:'Juan Ríos',origen:'Rosario',puntos:180,misiones:2,reservas:1,ultima:'hoy',dias:0,estado:'activo',mails:true},{nombre:'Valentina Ortiz',origen:'CABA',puntos:60,misiones:1,reservas:1,ultima:'hace 12 días',dias:12,estado:'activo',mails:false}],
+ reportes:[{id:'rp1',historia:'h3',quien:'Ana Kowalski',motivo:'Aparece mi cara en la foto sin permiso',estado:'abierto'}],
+ comms:[{id:'k1',tipo:'Promo en historias',publico:'Todos los misioneros',titulo:'Semana del Kayak',cuerpo:'Esta semana Remo Silencioso suma puntos dobles.',estado:'Borrador'},{id:'k2',tipo:'Aviso a partners',publico:'Partners',titulo:'Escaneo de QR',cuerpo:'Ya pueden marcar asistencia escaneando el QR desde el botón central.',estado:'Enviado'}],
+ equipo:[{id:'e1',nombre:'Vos',rol:'Director',mods:['partners','misiones','usuarios','finanzas','metricas','comunicacion','equipo']},{id:'e2',nombre:'Carla Gómez',rol:'Contadora',mods:['finanzas','metricas']},{id:'e3',nombre:'Nico Fernández',rol:'Contenido',mods:['misiones','usuarios','comunicacion']}],adm:'e1',liq:{},
  role:null,partner:'Kayak El Arroyo',pcfg:{auto:true,comision:1500,fundador:dk(addD(60))},visitas:{a1:184,a2:240,a3:90,a4:130},
  opiniones:[{id:'o1',act:'a1',quien:'Tomás Krause',est:5,txt:'El guía súper paciente. Nunca había remado y salí con ganas de volver.',resp:''},{id:'o2',act:'a1',quien:'Martín Duarte',est:4,txt:'Muy lindo el arroyo. Llegamos un poco antes y tuvimos que esperar.',resp:'¡Gracias, Martín! Ya sumamos un mate para la espera.'},{id:'o3',act:'a2',quien:'Sofía Benítez',est:5,txt:'Aprendí cinco árboles nativos.',resp:''}],
  patro:[{id:'p1',partner:'Kayak El Arroyo',t:'Remo al Atardecer',obj:'Remar hasta la curva del arroyo y fotografiar el reflejo del sol',pts:120,temp:'Verano',estado:'En revisión'}],
@@ -351,7 +366,7 @@ function seed(){return{
  progreso:{m1:[],m2:[],m3:[],m4:[],m5:[0,1],m6:[]},
  fotos:{}
 }}
-const KEY='mc-app-v2';let db;
+const KEY='mc-app-v3';let db;
 try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!db||!db.me)db=seed();
 const save=()=>{try{const c=JSON.parse(JSON.stringify(db));c.fotos={};const ok=s=>typeof s==='string'&&!s.startsWith('blob:');c.historias.forEach(h=>{if(!ok(h.img))h.img='selva'});c.acts.forEach(a=>{if(!ok(a.img))a.img='agua'});for(const k in c.album)c.album[k]=c.album[k].filter(ok);localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
@@ -369,7 +384,7 @@ const libres=(a,f,h)=>a.cupo-((db.tomados[a.id+f+h])||0)-db.reservas.filter(r=>r
 /* ---------- Mapa ---------- */
 function mapHTML(small){
  let h='<img src="'+IMG.selva+'" alt=""><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M-2 8 C 18 22, 12 42, 16 56 S 6 82, 22 104" fill="none" stroke="rgba(140,190,210,.5)" stroke-width="2.4" vector-effect="non-scaling-stroke" style="stroke-width:12px"/><path d="M102 26 C 86 40, 92 58, 84 70 S 88 90, 76 104" fill="none" stroke="rgba(140,190,210,.38)" style="stroke-width:8px" vector-effect="non-scaling-stroke"/><path d="M30 0 C 36 6, 44 8, 56 4" fill="none" stroke="rgba(140,190,210,.4)" style="stroke-width:7px" vector-effect="non-scaling-stroke"/></svg>';
- db.misiones.forEach(m=>{h+='<button class="pin'+(isDone(m)?' done':'')+(ui.pin===m.id?' sel':'')+'" style="left:'+m.x+'%;top:'+m.y+'%" data-act="pin" data-v="'+m.id+'" aria-label="'+esc(m.t)+'"><i style="background:'+pinColor(m.tipo)+'">'+IC[m.icon]+'</i>'+(small?'':'<span>'+esc(m.t)+'</span>')+'</button>'});
+ db.misiones.filter(visM).forEach(m=>{h+='<button class="pin'+(isDone(m)?' done':'')+(ui.pin===m.id?' sel':'')+'" style="left:'+m.x+'%;top:'+m.y+'%" data-act="pin" data-v="'+m.id+'" aria-label="'+esc(m.t)+'"><i style="background:'+pinColor(m.tipo)+'">'+IC[m.icon]+'</i>'+(small?'':'<span>'+esc(m.t)+'</span>')+'</button>'});
  h+='<div class="me" style="left:44%;top:40%" aria-label="Vos estás acá"></div>';
  h+='<div style="position:absolute;left:70%;top:26%;display:flex" aria-label="3 misioneros en Remo Silencioso"><span class="av">SB</span><span class="av" style="margin-left:-9px;background:#4A3A2F">TK</span><span class="av" style="margin-left:-9px;background:#33424A">+1</span></div>';
  return h;
@@ -379,17 +394,17 @@ function renderMapa(){
  const p=db.me.puntos,i=nivelIdx(p);
  $('#lvlChip').innerHTML='<span class="av">'+ini(db.me.nombre)+'</span><span><b>'+NIV[i][1]+'</b><small>'+p+' pts · racha '+db.me.racha+' días</small></span>';
  if(ui.pin){const m=M(ui.pin);$('#peek').innerHTML='<div class="peek"><img src="'+src(m.img)+'" alt=""><div style="flex:1"><b>'+esc(m.t)+'</b><div class="sub">'+esc(m.zona)+' · '+m.dist+' · '+m.hoy+' misioneros hoy</div></div><a class="btn sm pri" style="display:grid;place-items:center;text-decoration:none" href="#mision-'+m.id+'">Ver</a></div>'}else $('#peek').innerHTML='';
- const md=db.misiones.find(m=>!isDone(m))||db.misiones[0];
+ const md=db.misiones.filter(visM).find(m=>!isDone(m))||db.misiones[0];
  const next=NIV[i+1];const pct=next?Math.round((p-NIV[i][0])/(next[0]-NIV[i][0])*100):100;
  $('#sheetIn').innerHTML='<button class="hero" data-go="#mision-'+md.id+'"><img src="'+src(md.img)+'" alt=""><div><small>Misión del día · '+esc(md.zona)+' · '+md.dist+'</small><h3>'+esc(md.t)+'</h3><span style="display:flex;justify-content:space-between;align-items:center"><span class="sub" style="color:#DDE5DF">'+esc(md.res)+'</span><span class="pts">+'+md.pts+'</span></span></div></button>'+
  '<div class="sec"><h2>Tu progreso</h2><a href="#yo">Ver todo</a></div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><b>'+NIV[i][1]+'</b><span class="sub">'+(next?(next[0]-p)+' pts para '+next[1]:'Nivel máximo')+'</span></div><div class="prog"><i style="width:'+pct+'%"></i></div>'+
- '<div class="sec"><h2>Misiones cerca</h2><a href="#misiones">Todas</a></div><div class="hscroll">'+db.misiones.filter(m=>!isDone(m)).map(m=>'<button class="mini" data-go="#mision-'+m.id+'"><img src="'+src(m.img)+'" alt=""><div><b>'+esc(m.t)+'</b><span class="sub">'+m.dist+' · <span style="color:var(--lime)">+'+m.pts+'</span></span></div></button>').join('')+'</div>'+
- '<div class="sec"><h2>Novedades</h2><a href="#comunidad">Comunidad</a></div>'+db.historias.slice(0,2).map(h=>'<div class="news"><span class="av">'+ini(h.quien)+'</span><div style="flex:1;font-size:13px"><b>'+esc(h.quien.split(' ')[0])+'</b> cumplió '+esc(M(h.mision).t)+'<div class="sub">'+esc(h.cuando)+'</div></div></div>').join('')+'<p class="sample">Datos de ejemplo. El mapa real será satelital, con este estilo.</p>';
+ '<div class="sec"><h2>Misiones cerca</h2><a href="#misiones">Todas</a></div><div class="hscroll">'+db.misiones.filter(visM).filter(m=>!isDone(m)).map(m=>'<button class="mini" data-go="#mision-'+m.id+'"><img src="'+src(m.img)+'" alt=""><div><b>'+esc(m.t)+'</b><span class="sub">'+m.dist+' · <span style="color:var(--lime)">+'+m.pts+'</span></span></div></button>').join('')+'</div>'+
+ '<div class="sec"><h2>Novedades</h2><a href="#comunidad">Comunidad</a></div>'+db.historias.filter(h=>!h.oculta).slice(0,2).map(h=>'<div class="news"><span class="av">'+ini(h.quien)+'</span><div style="flex:1;font-size:13px"><b>'+esc(h.quien.split(' ')[0])+'</b> cumplió '+esc(M(h.mision).t)+'<div class="sub">'+esc(h.cuando)+'</div></div></div>').join('')+'<p class="sample">Datos de ejemplo. El mapa real será satelital, con este estilo.</p>';
 }
 
 /* ---------- Misiones ---------- */
 function renderMisiones(){
- const f=ui.mfil;const list=db.misiones.filter(m=>f==='todas'||(f==='hechas'?isDone(m):m.tipo===f));
+ const f=ui.mfil;const list=db.misiones.filter(visM).filter(m=>f==='todas'||(f==='hechas'?isDone(m):m.tipo===f));
  $('#s-misiones').innerHTML='<div class="head"><h1>Misiones</h1><button class="ibtn" data-act="bell" aria-label="Notificaciones">'+IC.bell+bellBadge()+'</button></div>'+
  '<div class="seg" role="group" aria-label="Vista"><button data-act="mview" data-v="lista" aria-pressed="'+(ui.mview==='lista')+'">Lista</button><button data-act="mview" data-v="mapa" aria-pressed="'+(ui.mview==='mapa')+'">Mapa</button></div>'+
  '<div class="chips">'+[['todas','Todas'],['libre','Gratis'],['aliada','Aliadas'],['base','Comercios'],['hechas','Cumplidas']].map(([v,l])=>'<button class="chip" data-act="mfil" data-v="'+v+'" aria-pressed="'+(f===v)+'">'+l+'</button>').join('')+'</div><div style="height:12px"></div>'+
@@ -439,7 +454,7 @@ function win(m){
 
 /* ---------- Actividades ---------- */
 function renderActividades(){
- const f=ui.afil;const list=db.acts.filter(a=>a.activa!==false).filter(a=>f==='todas'||(f==='hoy'?a.horas.some(h=>libres(a,dk(today),h)>0):a.zona===f));
+ const f=ui.afil;const list=db.acts.filter(actVisible).filter(a=>f==='todas'||(f==='hoy'?a.horas.some(h=>libres(a,dk(today),h)>0):a.zona===f));
  $('#s-actividades').innerHTML='<div class="head"><h1>Actividades</h1><a class="btn sm" style="display:grid;place-items:center;text-decoration:none" href="#reservas">Mis reservas ('+db.reservas.filter(r=>r.quien===db.me.nombre&&(r.estado==='confirmada'||r.estado==='pendiente')).length+')</a></div>'+
  '<div class="chips">'+[['todas','Todas'],['hoy','Con lugar hoy'],['Oberá','Oberá'],['Posadas','Posadas'],['El Soberbio','El Soberbio']].map(([v,l])=>'<button class="chip" data-act="afil" data-v="'+v+'" aria-pressed="'+(f===v)+'">'+l+'</button>').join('')+'</div><div style="height:12px"></div><div class="pad">'+
  list.map(a=>'<button class="big" data-go="#actividad-'+a.id+'"><img src="'+src(a.img)+'" alt="'+esc(a.t)+'"><div class="body"><div style="display:flex;justify-content:space-between;gap:8px"><span class="sub">'+esc(a.partner)+' · '+esc(a.zona)+'</span><span class="sub" style="display:flex;gap:4px;align-items:center;color:var(--gold)">'+IC.star.replace('aria-hidden','style="width:14px;height:14px" aria-hidden')+a.rating+'</span></div><h3 style="font-size:20px">'+esc(a.t)+'</h3><div style="display:flex;justify-content:space-between;align-items:center"><div class="price"><b>'+money(a.precio)+'</b><s>'+money(a.normal)+'</s></div><span class="sub">'+a.dur+'</span></div>'+(a.promo?'<span class="tag t-aliada" style="align-self:flex-start">Promo: '+esc(a.promo)+'</span>':'')+(a.mision?'<span class="tag t-libre" style="align-self:flex-start">Incluye misión '+esc(M(a.mision).t)+'</span>':'')+'</div></button>').join('')+'<p class="sample">Precios y opiniones de ejemplo.</p></div>';
@@ -506,7 +521,7 @@ function renderComunidad(){
  (q!==undefined?'<div class="sugg">'+users.filter(u=>u.startsWith(q.toLowerCase())).map(u=>'<button type="button" class="chip" data-act="mention" data-v="'+u+'">@'+u+'</button>').join('')+'</div>':'')+
  (ui.draftImg?'<img src="'+ui.draftImg+'" alt="Foto adjunta" style="width:100%;border-radius:14px;max-height:200px;object-fit:cover">':'')+
  '<div style="display:flex;gap:8px;justify-content:space-between"><label class="btn sm" style="display:flex;gap:6px;align-items:center;cursor:pointer">'+IC.cam.replace('aria-hidden','style="width:16px;height:16px" aria-hidden')+'Foto<input type="file" accept="image/*" data-storyimg="1" style="display:none"></label><button class="btn sm pri" type="submit">Publicar</button></div></form>'+
- db.historias.map(h=>'<article class="story"><header><span class="av">'+ini(h.quien)+'</span><div style="flex:1"><b style="font-size:14px">'+esc(h.quien)+'</b><div class="sub">'+esc(M(h.mision)?.t||'')+' · '+esc(h.cuando)+'</div></div></header><img class="ph" src="'+(h.img.startsWith('blob:')||h.img.startsWith('data:')?h.img:src(h.img))+'" alt="Foto de '+esc(h.quien)+'"><p>'+withMentions(h.txt)+'</p><footer><button class="like" data-act="like" data-v="'+h.id+'" aria-pressed="'+h.liked+'">'+IC.heart+h.likes+'</button></footer></article>').join('')+
+ db.historias.filter(h=>!h.oculta).map(h=>'<article class="story"><header><span class="av">'+ini(h.quien)+'</span><div style="flex:1"><b style="font-size:14px">'+esc(h.quien)+'</b><div class="sub">'+esc(M(h.mision)?.t||'')+' · '+esc(h.cuando)+'</div></div></header><img class="ph" src="'+(h.img.startsWith('blob:')||h.img.startsWith('data:')?h.img:src(h.img))+'" alt="Foto de '+esc(h.quien)+'"><p>'+withMentions(h.txt)+'</p><footer><button class="like" data-act="like" data-v="'+h.id+'" aria-pressed="'+h.liked+'">'+IC.heart+h.likes+'</button></footer></article>').join('')+
  '<div class="sec"><h2>Álbumes de recuerdos</h2></div>'+Object.entries(db.album).map(([mid,ph])=>'<div style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>'+esc(M(mid).t)+'</b><button class="btn sm" data-act="dl" aria-label="Descargar álbum en alta calidad">'+IC.down.replace('aria-hidden','style="width:16px;height:16px" aria-hidden')+'</button></div><div class="album">'+ph.map(p=>'<button data-act="dl" aria-label="Ver foto"><img src="'+(p.startsWith('blob:')||p.startsWith('data:')?p:src(p))+'" alt=""></button>').join('')+'</div></div>').join('')+'<p class="sample">Historias y fotos de ejemplo.</p></div>';
 }
 
@@ -534,10 +549,11 @@ function route(){
  document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.id==='s-'+scr));
  renderNav(r);
  const sub=(id||'mapa').split('-')[0];
- const tab=r==='aliado'?'aliado-'+({act:'acts',ventas:'mas',opiniones:'mas',patro:'mas',msgs:'mas',chat:'mas'}[sub]||sub):({mision:'misiones',actividad:'actividades',reservas:'actividades',perfil:'yo',comunidad:'yo'}[scr]||scr);
+ const subA=(id||'inicio').split('-')[0];
+ const tab=r==='admin'?'admin-'+({partner:'partners',mision:'misiones',usuarios:'mas',mod:'mas',finanzas:'mas',metricas:'mas',comunicacion:'mas',equipo:'mas'}[subA]||subA):r==='aliado'?'aliado-'+({act:'acts',ventas:'mas',opiniones:'mas',patro:'mas',msgs:'mas',chat:'mas'}[sub]||sub):({mision:'misiones',actividad:'actividades',reservas:'actividades',perfil:'yo',comunidad:'yo'}[scr]||scr);
  document.querySelectorAll('nav.bar a').forEach(a=>{if(a.dataset.tab===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(scr==='actividad'&&id&&ui.lastVis!==h){db.visitas[id]=(db.visitas[id]||0)+1;ui.lastVis=h;save()}
- ({mapa:renderMapa,misiones:renderMisiones,actividades:renderActividades,yo:renderYo,mision:()=>renderMision(id),actividad:()=>renderActividad(id),reservas:renderReservas,perfil:renderPerfil,comunidad:renderComunidad,entrar:renderEntrar,aliado:()=>renderAliado(id),admin:renderAdmin})[scr]();
+ ({mapa:renderMapa,misiones:renderMisiones,actividades:renderActividades,yo:renderYo,mision:()=>renderMision(id),actividad:()=>renderActividad(id),reservas:renderReservas,perfil:renderPerfil,comunidad:renderComunidad,entrar:renderEntrar,aliado:()=>renderAliado(id),admin:()=>renderAdmin(id)})[scr]();
  if(r==='misionero')renderBell();
 }
 let lastHash=location.hash;
@@ -609,15 +625,8 @@ const myRes=()=>{const ids=myActs().map(a=>a.id);return db.reservas.filter(r=>id
 function renderEntrar(){
  $('#s-entrar').innerHTML='<div class="entry"><img src="'+IMG.iguazu+'" alt="Vista aérea de las Cataratas del Iguazú y la selva"><div class="entryin"><span class="sub" style="color:#DDE5DF">Prototipo · datos de ejemplo</span><h1>Misión Cumplida</h1><p style="margin:0;color:#DDE5DF">Llegaste como turista. Te vas como misionero.</p>'+
  '<div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">'+
- [['misionero','Entrar como misionero','Juego, misiones, actividades y comunidad','var(--lime)'],['aliado','Entrar como aliado','Reservas, actividades, ventas y mensajes','var(--clay)'],['admin','Entrar como administrador','Llega en la etapa 3','#EEF3EE']].map(([r,t,d,c])=>'<button class="rolecard" data-act="entrar" data-v="'+r+'"><i style="background:'+c+'"></i><span><b>'+t+'</b><small>'+d+'</small></span>'+IC.back.replace('aria-hidden','style="width:18px;height:18px;transform:rotate(180deg)" aria-hidden')+'</button>').join('')+'</div></div></div>';
+ [['misionero','Entrar como misionero','Juego, misiones, actividades y comunidad','var(--lime)'],['aliado','Entrar como aliado','Reservas, actividades, ventas y mensajes','var(--clay)'],['admin','Entrar como administrador','Partners, misiones, usuarios, finanzas y equipo','#EEF3EE']].map(([r,t,d,c])=>'<button class="rolecard" data-act="entrar" data-v="'+r+'"><i style="background:'+c+'"></i><span><b>'+t+'</b><small>'+d+'</small></span>'+IC.back.replace('aria-hidden','style="width:18px;height:18px;transform:rotate(180deg)" aria-hidden')+'</button>').join('')+'</div></div></div>';
 }
-function renderAdmin(){
- $('#s-admin').innerHTML='<div class="head"><h1>Administración</h1><a class="btn sm" style="display:grid;place-items:center;text-decoration:none" href="#entrar">Cambiar rol</a></div><div class="pad" style="display:flex;flex-direction:column;gap:14px">'+
- '<div class="reward" style="border-style:solid;border-color:var(--line);background:var(--panel)"><div><b>El panel de administración llega en la etapa 3</b><div class="sub">Mientras tanto podés recorrer la app como misionero o como aliado.</div></div></div>'+
- '<div class="menu">'+[['Partners','Alta, aprobación, contrato, comisión y estado'],['Misiones','Crear, programar por temporada y aprobar las patrocinadas'],['Usuarios','Actividad, moderación y reportes'],['Finanzas','Ventas, comisiones, pagos y reembolsos'],['Métricas','Activos, misiones, conversión a compra'],['Equipo y permisos','Módulos habilitados por persona'],['Comunicación','Promos, avisos y newsletters como borrador']].map(([t,d])=>'<div style="padding:14px 16px;border-bottom:1px solid var(--line)"><b>'+t+'</b><div class="sub">'+d+'</div></div>').join('')+'</div>'+
- '<a class="btn pri block" style="display:grid;place-items:center;text-decoration:none" href="#mapa">Ver como misionero</a></div>';
-}
-
 /* ---------- Aliado ---------- */
 function phead(t){const pend=myRes().filter(r=>r.estado==='pendiente').length+db.msgs.filter(c=>c.nueva).length;
  return '<div class="head"><div style="flex:1"><span class="sub" style="display:flex;gap:6px;align-items:center;color:var(--gold)">'+IC.star.replace('aria-hidden','style="width:13px;height:13px" aria-hidden')+esc(db.partner)+' · Socio Fundador</span><h1>'+t+'</h1></div><a class="btn sm vcm" style="display:flex;gap:6px;align-items:center;text-decoration:none" href="#mapa" aria-label="Ver como misionero">'+IC.eye+'<span>Ver como misionero</span></a><a class="ibtn" href="#aliado-reservas" aria-label="Pendientes">'+IC.bell+(pend?'<span class="badge">'+pend+'</span>':'')+'</a></div>'}
@@ -737,8 +746,155 @@ function renderNav(r){
  const NI={mapa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',mis:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',act:IC.kayak,yo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',qr:IC.qr,cal:IC.cal,mas:I('<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'),scan:I('<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M4 12h16"/>')};
  if(r==='misionero')n.innerHTML=L('mapa','Mapa',NI.mapa)+L('misiones','Misiones',NI.mis)+'<button class="qr" data-act="qr" aria-label="Mi QR y check-in">'+NI.qr+'</button>'+L('actividades','Actividades',NI.act)+L('yo','Yo',NI.yo);
  else if(r==='aliado')n.innerHTML=L('aliado-mapa','Hoy',NI.mapa)+L('aliado-reservas','Reservas',NI.cal)+'<button class="qr" data-act="pscan" aria-label="Escanear QR del misionero">'+NI.scan+'</button>'+L('aliado-acts','Actividades',NI.act)+L('aliado-mas','Más',NI.mas);
- n.style.display=(r==='misionero'||r==='aliado')?'':'none';
+ else if(r==='admin'){const A2=(h,t,ic,tab)=>'<a href="#'+h+'" data-tab="'+tab+'">'+ic+t+'</a>';n.innerHTML=A2('admin','Inicio',NI.mapa,'admin-inicio')+(can('partners')?A2('admin-partners','Partners',I('<path d="M4 20v-9l8-6 8 6v9z"/><path d="M10 20v-6h4v6"/>'),'admin-partners'):'')+'<a class="qr" href="#mapa" aria-label="Ver como misionero">'+IC.eye+'</a>'+(can('misiones')?A2('admin-misiones','Misiones',NI.mis,'admin-misiones'):'')+A2('admin-mas','Más',NI.mas,'admin-mas')}
+ n.style.display=r==='none'?'none':'';
 }
+
+/* ---------- Admin ---------- */
+const MODS=[['partners','Partners'],['misiones','Misiones'],['usuarios','Usuarios y moderación'],['finanzas','Finanzas'],['metricas','Métricas'],['comunicacion','Comunicación'],['equipo','Equipo y permisos']];
+const mem=()=>db.equipo.find(e=>e.id===db.adm)||db.equipo[0];
+const can=m=>mem().mods.includes(m);
+const visM=m=>(m.estado||'activa')==='activa';
+const socio=n=>db.socios.find(s=>s.nombre===n);
+const actVisible=a=>a.activa!==false&&(!socio(a.partner)||['fundador','activo'].includes(socio(a.partner).estado));
+const SOC={pendiente:['Pendiente','color:var(--gold)'],fundador:['Socio Fundador','color:var(--lime)'],activo:['Activo','color:var(--lime)'],pausado:['Pausado','color:var(--soft)']};
+const sTag=e=>'<span class="tag t-base" style="'+SOC[e][1]+'">'+SOC[e][0]+'</span>';
+function ahead(t,back){return '<div class="head">'+(back?'<a class="ibtn" href="'+back+'" aria-label="Volver">'+IC.back+'</a>':'')+'<div style="flex:1"><span class="sub">Administración · '+esc(mem().nombre)+'</span><h1'+(back?' style="font-size:24px"':'')+'>'+t+'</h1></div>'+(back?'':'<a class="btn sm vcm" style="display:flex;gap:6px;align-items:center;text-decoration:none" href="#mapa">'+IC.eye+'<span>Ver como misionero</span></a>')+'</div>'}
+function socStats(n){const ids=db.acts.filter(a=>a.partner===n).map(a=>a.id);const as=db.reservas.filter(r=>ids.includes(r.act)&&r.estado==='asistio');const pers=as.reduce((s,r)=>s+r.pers,0);const ventas=as.reduce((s,r)=>s+A(r.act).precio*r.pers,0);const so=socio(n);return {pers,ventas,com:so&&so.estado==='activo'?pers*so.comision:0,res:db.reservas.filter(r=>ids.includes(r.act)&&r.estado!=='cancelada').length}}
+function renderAdmin(id){
+ const el=$('#s-admin');const [k,sub]=(id||'inicio').split(/-(.+)/);
+ const deny='<div class="pad"><div class="reward" style="border-style:solid;border-color:var(--line);background:var(--panel)"><div><b>No tenés este módulo habilitado</b><div class="sub">Pedile al director que te lo active en Equipo y permisos.</div></div></div></div>';
+ const need={partners:'partners',partner:'partners',misiones:'misiones',mision:'misiones',usuarios:'usuarios',mod:'usuarios',finanzas:'finanzas',metricas:'metricas',comunicacion:'comunicacion',equipo:'equipo'}[k];
+ if(need&&!can(need)){el.innerHTML=ahead('Sin acceso','#admin-mas')+deny;return}
+ if(k==='inicio'){
+  const pend=db.socios.filter(s=>s.estado==='pendiente'),pat=db.patro.filter(p=>p.estado==='En revisión'),rep=db.reportes.filter(r=>r.estado==='abierto'),bor=db.comms.filter(c=>c.estado==='Borrador');
+  const q=[];
+  if(can('partners'))pend.forEach(s=>q.push(['Partner para aprobar',s.nombre+' · '+s.rubro+' · '+s.zona,'#admin-partner-'+s.id]));
+  if(can('misiones'))pat.forEach(p=>q.push(['Misión patrocinada',p.t+' · '+p.partner,'#admin-misiones']));
+  if(can('usuarios'))rep.forEach(r=>q.push(['Reporte de contenido',r.motivo,'#admin-mod']));
+  if(can('comunicacion')&&mem().rol==='Director')bor.forEach(c=>q.push(['Borrador para aprobar',c.tipo+' · '+c.titulo,'#admin-comunicacion']));
+  const tot=db.socios.reduce((s,x)=>{const t=socStats(x.nombre);return {p:s.p+t.pers,c:s.c+t.com}},{p:0,c:0});
+  el.innerHTML=ahead('Inicio')+'<div class="minimap" style="height:280px">'+mapHTML(true)+'</div><div class="pad">'+
+  '<div class="tiles" style="margin-top:14px"><div class="tile"><b>'+db.usuarios.length+'</b><span>misioneros</span></div><div class="tile"><b style="color:var(--lime)">'+db.socios.filter(s=>['fundador','activo'].includes(s.estado)).length+'</b><span>partners activos</span></div><div class="tile"><b>'+db.misiones.filter(visM).length+'</b><span>misiones activas</span></div></div>'+
+  (can('finanzas')?'<div class="tiles" style="margin-top:8px;grid-template-columns:1fr 1fr"><div class="tile"><b>'+tot.p+'</b><span>personas llevadas a partners</span></div><div class="tile"><b>'+money(tot.c)+'</b><span>comisión a cobrar</span></div></div>':'')+
+  '<div class="sec"><h2>Para revisar</h2><span class="sub">'+q.length+'</span></div>'+(q.length?'<div class="menu">'+q.map(([t,d,h])=>'<a href="'+h+'"><span><b style="font-size:14px">'+esc(t)+'</b><div class="sub">'+esc(d)+'</div></span>'+IC.back.replace('aria-hidden','style="width:18px;height:18px;transform:rotate(180deg)" aria-hidden')+'</a>').join('')+'</div>':'<p class="sub">Todo al día. Nada pendiente.</p>')+'<p class="sample">Datos de ejemplo.</p></div>';
+ }
+ else if(k==='partners'){
+  const f=ui.af||'todos';const list=db.socios.filter(s=>f==='todos'||s.estado===f);
+  el.innerHTML=ahead('Partners')+'<div class="chips">'+[['todos','Todos'],['pendiente','Pendientes'],['fundador','Fundadores'],['activo','Activos'],['pausado','Pausados']].map(([v,l])=>'<button class="chip" data-act="af" data-v="'+v+'" aria-pressed="'+(f===v)+'">'+l+' ('+(v==='todos'?db.socios.length:db.socios.filter(s=>s.estado===v).length)+')</button>').join('')+'</div><div class="pad" style="margin-top:12px"><a class="btn pri block" style="display:grid;place-items:center;text-decoration:none;margin-bottom:12px" href="#admin-partner-nuevo">Nuevo partner</a>'+
+  list.map(s=>{const t=socStats(s.nombre);return '<a class="step" href="#admin-partner-'+s.id+'" style="margin-bottom:10px;text-decoration:none;color:var(--ink)"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>'+esc(s.nombre)+'</b><div class="sub">'+esc(s.rubro)+' · '+esc(s.zona)+' · contrato '+esc(s.contrato.toLowerCase())+'</div></div>'+sTag(s.estado)+'</div><div class="sub">'+t.res+' reservas · '+t.pers+' personas llevadas · comisión '+money(s.comision)+' por persona</div></a>'}).join('')+'</div>';
+ }
+ else if(k==='partner'){
+  const s=sub==='nuevo'?{id:'',nombre:'',rubro:'Actividad',zona:'Oberá',estado:'pendiente',comision:1500,contrato:'Pendiente',codigo:''}:db.socios.find(x=>x.id===sub);if(!s)return go('#admin-partners');
+  const t=s.id?socStats(s.nombre):null;
+  el.innerHTML=ahead(s.id?esc(s.nombre):'Nuevo partner','#admin-partners')+'<div class="pad" style="display:flex;flex-direction:column;gap:14px">'+
+  (s.id?'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+sTag(s.estado)+(s.codigo?'<span class="tag t-base">Código '+esc(s.codigo)+'</span>':'')+'</div>':'')+
+  (s.estado==='pendiente'&&s.id?'<div class="reward"><div style="flex:1"><b>Solicitud nueva</b><div class="sub">Al aprobarlo queda como Socio Fundador (3 meses sin comisión) y se le genera su código para entrar a la app.</div></div></div><div style="display:flex;gap:8px"><button class="btn pri" style="flex:1" data-act="aprobar" data-v="'+s.id+'">Aprobar</button><button class="btn" data-act="rechazarSoc" data-v="'+s.id+'">Rechazar</button></div>':'')+
+  (t?'<div class="tiles"><div class="tile"><b>'+t.res+'</b><span>reservas</span></div><div class="tile"><b>'+t.pers+'</b><span>personas llevadas</span></div><div class="tile"><b>'+money(t.com)+'</b><span>comisión</span></div></div>':'')+
+  '<form data-form="soc" data-v="'+s.id+'" style="display:flex;flex-direction:column;gap:12px">'+fld('nombre','Nombre del negocio',s.nombre,'required')+
+  '<div class="two"><div class="f"><label for="pf-rubro">Rubro</label><select id="pf-rubro" name="rubro">'+['Actividad','Gastronomía','Alojamiento','Comercio'].map(x=>'<option'+(x===s.rubro?' selected':'')+'>'+x+'</option>').join('')+'</select></div>'+fld('zona','Ciudad o zona',s.zona,'required')+'</div>'+
+  '<div class="two">'+fld('comision','Comisión por persona ($)',s.comision,'required min="0" inputmode="numeric"','number')+'<div class="f"><label for="pf-contrato">Contrato</label><select id="pf-contrato" name="contrato">'+['Pendiente','Enviado','Firmado'].map(x=>'<option'+(x===s.contrato?' selected':'')+'>'+x+'</option>').join('')+'</select></div></div>'+
+  (s.id&&s.estado!=='pendiente'?'<div class="f"><label for="pf-estado">Estado</label><select id="pf-estado" name="estado">'+[['fundador','Socio Fundador (sin comisión)'],['activo','Activo (paga comisión)'],['pausado','Pausado (no aparece en la app)']].map(([v,l])=>'<option value="'+v+'"'+(v===s.estado?' selected':'')+'>'+l+'</option>').join('')+'</select></div>':'')+
+  '<button class="btn pri block">'+(s.id?'Guardar cambios':'Crear y generar código')+'</button></form>'+
+  (s.id&&s.estado!=='pendiente'?'<button class="btn block" data-act="verPanel" data-v="'+esc(s.nombre)+'">Ver su panel de aliado</button>':'')+'</div>';
+ }
+ else if(k==='misiones'){
+  const pat=db.patro.filter(p=>p.estado==='En revisión');
+  el.innerHTML=ahead('Misiones')+'<div class="pad">'+
+  (pat.length?'<div class="sec" style="margin-top:0"><h2>Propuestas de partners</h2></div>'+pat.map(p=>'<div class="step" style="margin-bottom:10px;border-color:rgba(233,200,119,.4)"><b>'+esc(p.t)+'</b><div class="sub">'+esc(p.partner)+' · +'+p.pts+' pts · '+esc(p.temp)+'</div><div class="sub">Objetivo: '+esc(p.obj)+'</div><div style="display:flex;gap:8px"><button class="btn sm pri" data-act="aprobarPat" data-v="'+p.id+'">Aprobar y publicar</button><button class="btn sm" data-act="rechazarPat" data-v="'+p.id+'">Rechazar</button></div></div>').join(''):'')+
+  '<a class="btn pri block" style="display:grid;place-items:center;text-decoration:none;margin:12px 0" href="#admin-mision-nueva">Nueva misión</a>'+
+  db.misiones.map(m=>'<a class="card" href="#admin-mision-'+m.id+'" style="text-decoration:none'+(visM(m)?'':';opacity:.6')+'"><img src="'+src(m.img)+'" alt=""><div class="body">'+tagT(m.tipo)+'<h3>'+esc(m.t)+'</h3><span class="sub">'+esc(m.zona)+' · '+esc(m.temp||'Todo el año')+' · +'+m.pts+'</span></div><span class="tag t-base" style="color:'+(visM(m)?'var(--lime)':'var(--gold)')+'">'+(m.estado==='programada'?'Programada':visM(m)?'Activa':'Pausada')+'</span></a>').join('')+'</div>';
+ }
+ else if(k==='mision'){
+  const m=sub==='nueva'?{id:'',t:'',tipo:'libre',zona:'Posadas',pts:50,img:'selva',res:'',temp:'Todo el año',estado:'activa',pasos:[{t:'',ck:'gps'},{t:'',ck:'foto'}]}:M(sub);if(!m)return go('#admin-misiones');
+  const p=(i,f)=>(m.pasos[i]||{})[f]||'';const ckSel=i=>'<select name="ck'+i+'" aria-label="Check-in del paso '+(i+1)+'">'+[['gps','GPS'],['qr','QR del partner'],['foto','Foto'],['clave','Respuesta']].map(([v,l])=>'<option value="'+v+'"'+(p(i,'ck')===v||(!p(i,'ck')&&v==='foto'&&i>0)?' selected':'')+'>'+l+'</option>').join('')+'</select>';
+  el.innerHTML=ahead(m.id?'Editar misión':'Nueva misión','#admin-misiones')+'<form class="pad" data-form="amis" data-v="'+m.id+'" style="display:flex;flex-direction:column;gap:12px">'+
+  fld('t','Título',m.t,'required')+fld('res','Resumen (lo que ve el misionero)',m.res,'required')+
+  '<div class="two"><div class="f"><label for="pf-tipo">Tipo</label><select id="pf-tipo" name="tipo">'+[['libre','Libre (gratis)'],['aliada','Aliada'],['base','Comercio']].map(([v,l])=>'<option value="'+v+'"'+(v===m.tipo?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'+fld('zona','Ciudad',m.zona,'required')+'</div>'+
+  '<div class="two">'+fld('pts','Puntos',m.pts,'required min="5"','number')+'<div class="f"><label for="pf-temp2">Temporada</label><select id="pf-temp2" name="temp">'+['Todo el año','Verano','Invierno','Semana Santa'].map(x=>'<option'+(x===(m.temp||'Todo el año')?' selected':'')+'>'+x+'</option>').join('')+'</select></div></div>'+
+  '<div class="f"><label for="pf-est">Estado</label><select id="pf-est" name="estado">'+[['activa','Activa'],['programada','Programada (se publica en temporada)'],['pausada','Pausada']].map(([v,l])=>'<option value="'+v+'"'+(v===(m.estado||'activa')?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'+
+  '<b style="font-size:14px">Pasos</b>'+[0,1,2].map(i=>'<div class="f"><label for="pf-p'+i+'">Paso '+(i+1)+(i===2?' (opcional)':'')+'</label><input id="pf-p'+i+'" name="p'+i+'" value="'+esc(p(i,'t'))+'"'+(i<2?' required':'')+'>'+ckSel(i)+'</div>').join('')+
+  '<div><b style="font-size:14px">Foto</b><div class="pics">'+['agua','selva','tierra','iguazu'].map(k2=>'<button type="button" data-act="mimg" data-v="'+k2+'" aria-pressed="'+((ui.mimg||m.img)===k2)+'"><img src="'+IMG[k2]+'" alt="Foto '+k2+'"></button>').join('')+'</div></div>'+
+  '<button class="btn pri block">Guardar misión</button>'+(m.id?'<a class="btn block" style="display:grid;place-items:center;text-decoration:none" href="#mision-'+m.id+'">Ver como misionero</a>':'')+'</form>';
+ }
+ else if(k==='usuarios'){
+  const q=(ui.uq||'').toLowerCase();const list=db.usuarios.map(u=>u.nombre===db.me.nombre?Object.assign({},u,{puntos:db.me.puntos,misiones:db.me.cumplidas.length}):u).filter(u=>u.nombre.toLowerCase().includes(q)).sort((a,b)=>b.puntos-a.puntos);
+  el.innerHTML=ahead('Usuarios','#admin-mas')+'<div class="pad"><a class="btn block" style="display:flex;justify-content:space-between;align-items:center;text-decoration:none;margin-bottom:12px" href="#admin-mod"><span>Moderación y reportes</span><span class="tag t-aliada">'+db.reportes.filter(r=>r.estado==='abierto').length+' abiertos</span></a><input class="srch" data-in3="uq" value="'+esc(ui.uq||'')+'" placeholder="Buscar misionero" aria-label="Buscar misionero">'+
+  list.map(u=>'<div class="rank"><span class="av">'+ini(u.nombre)+'</span><div style="flex:1"><b style="font-size:14px">'+esc(u.nombre)+'</b>'+(u.estado==='suspendido'?' <span class="tag t-base" style="color:var(--clay)">Suspendido</span>':'')+'<div class="sub">'+nivel(u.puntos)+' · '+u.misiones+' misiones · '+u.reservas+' reservas · '+esc(u.ultima)+'</div></div><button class="btn sm" data-act="susp" data-v="'+esc(u.nombre)+'">'+(u.estado==='suspendido'?'Reactivar':'Suspender')+'</button></div>').join('')+'</div>';
+ }
+ else if(k==='mod'){
+  el.innerHTML=ahead('Moderación','#admin-usuarios')+'<div class="pad"><div class="sec" style="margin-top:0"><h2>Reportes</h2></div>'+(db.reportes.length?db.reportes.map(r=>{const h=db.historias.find(x=>x.id===r.historia);return '<div class="step" style="margin-bottom:10px'+(r.estado!=='abierto'?';opacity:.6':'')+'"><b>'+esc(r.motivo)+'</b><div class="sub">Reportó '+esc(r.quien)+(h?' · historia de '+esc(h.quien):'')+'</div>'+(h?'<div class="sub">«'+esc(h.txt)+'»</div>':'')+(r.estado==='abierto'?'<div style="display:flex;gap:8px"><button class="btn sm pri" data-act="ocultar" data-v="'+r.id+'">Ocultar historia</button><button class="btn sm" data-act="descartar" data-v="'+r.id+'">Descartar</button></div>':'<span class="sub">'+esc(r.estado)+'</span>')+'</div>'}).join(''):'<p class="sub">Sin reportes.</p>')+
+  '<div class="sec"><h2>Historias recientes</h2></div>'+db.historias.map(h=>'<div class="rank"><img src="'+src(h.img)+'" alt="" style="width:48px;height:48px;border-radius:12px;object-fit:cover"><div style="flex:1"><b style="font-size:14px">'+esc(h.quien)+'</b><div class="sub">'+esc(h.txt.slice(0,60))+'</div></div><button class="btn sm" data-act="togHist" data-v="'+h.id+'">'+(h.oculta?'Mostrar':'Ocultar')+'</button></div>').join('')+'</div>';
+ }
+ else if(k==='finanzas'){
+  const rows=db.socios.filter(s=>s.estado!=='pendiente').map(s=>Object.assign({s},socStats(s.nombre)));
+  const v=rows.reduce((a,r)=>a+r.ventas,0),c=rows.reduce((a,r)=>a+r.com,0);
+  el.innerHTML=ahead('Finanzas','#admin-mas')+'<div class="pad"><div class="tiles" style="grid-template-columns:1fr 1fr"><div class="tile"><b>'+money(v)+'</b><span>ventas de partners (cobradas por ellos)</span></div><div class="tile"><b style="color:var(--lime)">'+money(c)+'</b><span>comisión a cobrar</span></div></div>'+
+  '<div class="sec"><h2>Liquidaciones del mes</h2></div>'+rows.map(r=>{const st=db.liq[r.s.nombre]||'Borrador';return '<div class="step" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(r.s.nombre)+'</b><span class="tag t-base">'+(r.s.estado==='fundador'?'Fundador':st)+'</span></div><div class="sub">'+r.pers+' personas · ventas '+money(r.ventas)+' · comisión '+money(r.com)+'</div>'+(r.s.estado==='fundador'?'<span class="sub">Sin comisión durante el período fundador</span>':st==='Borrador'?'<button class="btn sm pri" data-act="liq" data-v="'+esc(r.s.nombre)+'|Enviada">Enviar liquidación</button>':st==='Enviada'?'<button class="btn sm pri" data-act="liq" data-v="'+esc(r.s.nombre)+'|Cobrada">Marcar cobrada</button>':'')+'</div>'}).join('')+
+  '<div class="sec"><h2>Pagos a partners y reembolsos</h2></div><p class="sub" style="margin-top:0">Hoy el misionero paga en el lugar, así que no hay pagos a partners ni reembolsos que hacer. Esta sección se activa con el pago online (Mercado Pago), en la fase 2.</p><p class="sample">Montos de ejemplo.</p></div>';
+ }
+ else if(k==='metricas'){
+  const us=db.usuarios;const act=us.filter(u=>u.dias<=7).length;const conM=us.filter(u=>u.misiones>0);const conv=conM.length?Math.round(conM.filter(u=>u.reservas>0).length/conM.length*100):0;
+  const zonas={};db.misiones.forEach(m=>zonas[m.zona]=(zonas[m.zona]||0)+m.hoy);const zr=Object.entries(zonas).sort((a,b)=>b[1]-a[1]);const zm=Math.max(...zr.map(z=>z[1]));
+  const pr=db.socios.map(s=>[s.nombre,socStats(s.nombre).pers]).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>0);const pm=Math.max(1,...pr.map(x=>x[1]));
+  el.innerHTML=ahead('Métricas','#admin-mas')+'<div class="pad"><div class="tiles" style="grid-template-columns:1fr 1fr"><div class="tile"><b>'+act+'</b><span>misioneros activos (7 días)</span></div><div class="tile"><b>'+us.reduce((s,u)=>s+u.misiones,0)+'</b><span>misiones cumplidas</span></div><div class="tile"><b style="color:var(--lime)">'+conv+'%</b><span>de los que cumplen una misión, reservan</span></div><div class="tile"><b>'+db.reservas.filter(r=>r.estado!=='cancelada').length+'</b><span>reservas</span></div></div>'+
+  '<div class="sec"><h2>Ciudades con más misioneros hoy</h2></div>'+zr.map(([z,n])=>'<div class="barr" style="grid-template-columns:110px minmax(0,1fr) 28px"><span>'+esc(z)+'</span><i style="width:'+(n/zm*100)+'%"></i><b>'+n+'</b></div>').join('')+
+  '<div class="sec"><h2>Partners que más gente recibieron</h2></div>'+pr.map(([n,c])=>'<div class="barr" style="grid-template-columns:130px minmax(0,1fr) 28px"><span>'+esc(n)+'</span><i style="width:'+(c/pm*100)+'%;background:var(--clay)"></i><b>'+c+'</b></div>').join('')+'<p class="sample">Datos de ejemplo.</p></div>';
+ }
+ else if(k==='comunicacion'){
+  const dir=mem().rol==='Director';
+  el.innerHTML=ahead('Comunicación','#admin-mas')+'<div class="pad"><p class="sub" style="margin-top:0">Todo nace como borrador. Solo el director lo aprueba antes de enviarlo.</p>'+
+  db.comms.map(c=>'<div class="step" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(c.titulo)+'</b><span class="tag t-base" style="color:'+(c.estado==='Enviado'?'var(--lime)':c.estado==='Aprobado'?'var(--ink)':'var(--gold)')+'">'+esc(c.estado)+'</span></div><div class="sub">'+esc(c.tipo)+' · para '+esc(c.publico)+'</div><div style="font-size:14px">'+esc(c.cuerpo)+'</div>'+
+  (c.estado==='Borrador'?(dir?'<button class="btn sm pri" data-act="aprobComm" data-v="'+c.id+'">Aprobar</button>':'<span class="sub">Esperando aprobación del director</span>'):c.estado==='Aprobado'?'<button class="btn sm pri" data-act="enviarComm" data-v="'+c.id+'">Enviar</button>':'')+'</div>').join('')+
+  '<form class="compose" data-form="comm"><b>Nuevo borrador</b><div class="two"><div class="f"><label for="pf-ct">Tipo</label><select id="pf-ct" name="tipo"><option>Promo en historias</option><option>Aviso a partners</option><option>Newsletter</option></select></div><div class="f"><label for="pf-cp">Para</label><select id="pf-cp" name="publico"><option>Todos los misioneros</option><option>Misioneros de Oberá</option><option>Partners</option></select></div></div>'+fld('titulo','Título','','required')+'<div class="f"><label for="pf-cb">Texto</label><textarea id="pf-cb" name="cuerpo" rows="3" required></textarea></div><button class="btn pri block">Guardar borrador</button></form></div>';
+ }
+ else if(k==='equipo'){
+  el.innerHTML=ahead('Equipo y permisos','#admin-mas')+'<div class="pad"><p class="sub" style="margin-top:0">Cada persona ve solo los módulos que le habilitás. Probá entrar como otra persona desde Más.</p>'+
+  db.equipo.map(e=>'<div class="step" style="margin-bottom:12px"><div style="display:flex;gap:10px;align-items:center"><span class="av">'+ini(e.nombre)+'</span><div style="flex:1"><b>'+esc(e.nombre)+'</b><div class="sub">'+esc(e.rol)+'</div></div></div><div style="display:flex;flex-wrap:wrap;gap:6px">'+MODS.map(([m,l])=>'<button class="chip" style="height:34px;font-size:13px" data-act="perm" data-v="'+e.id+'|'+m+'" aria-pressed="'+e.mods.includes(m)+'"'+(e.rol==='Director'?' disabled':'')+'>'+l+'</button>').join('')+'</div></div>').join('')+
+  '<form class="compose" data-form="miembro"><b>Sumar a alguien</b>'+fld('nombre','Nombre','','required')+fld('rol','Rol','','required placeholder="Ej.: Contenido, Ventas"')+'<button class="btn pri block">Invitar</button></form></div>';
+ }
+ else if(k==='mas'){
+  el.innerHTML=ahead('Más')+'<div class="pad" style="display:flex;flex-direction:column;gap:14px"><div class="menu">'+[['usuarios','#admin-usuarios','Usuarios y moderación'],['finanzas','#admin-finanzas','Finanzas'],['metricas','#admin-metricas','Métricas'],['comunicacion','#admin-comunicacion','Comunicación'],['equipo','#admin-equipo','Equipo y permisos']].filter(([m])=>can(m)).map(([,h,t])=>'<a href="'+h+'"><span>'+t+'</span>'+IC.back.replace('aria-hidden','style="width:18px;height:18px;transform:rotate(180deg)" aria-hidden')+'</a>').join('')+'</div>'+
+  '<div class="f"><label for="asel">Entrar como (prototipo)</label><select id="asel" data-in2="adm">'+db.equipo.map(e=>'<option value="'+e.id+'"'+(e.id===db.adm?' selected':'')+'>'+esc(e.nombre)+' · '+esc(e.rol)+'</option>').join('')+'</select></div>'+
+  '<a class="btn block" style="display:grid;place-items:center;text-decoration:none" href="#entrar">Cambiar de rol</a></div>';
+ }
+ else go('#admin');
+}
+Object.assign(ACT,{
+ af:v=>{ui.af=v;route()},
+ aprobar:v=>{const s=db.socios.find(x=>x.id===v);s.estado='fundador';s.codigo='MC-'+Math.random().toString(36).slice(2,6).toUpperCase();s.contrato='Enviado';save();route();chime(1);toast(s.nombre+' aprobado · código '+s.codigo)},
+ rechazarSoc:v=>{db.socios=db.socios.filter(x=>x.id!==v);save();go('#admin-partners');toast('Solicitud rechazada')},
+ verPanel:v=>{db.partner=v;save();go('#aliado-mapa')},
+ aprobarPat:v=>{const p=db.patro.find(x=>x.id===v);p.estado='Publicada';const a=db.acts.find(x=>x.partner===p.partner);
+  db.misiones.push({id:'m'+Date.now(),t:p.t,tipo:'base',zona:a?a.zona:'Misiones',x:20+Math.round(Math.random()*60),y:14+Math.round(Math.random()*34),dist:'—',img:a?a.img:'selva',icon:'pin',pts:p.pts,ins:'primera',hoy:0,temp:p.temp,estado:'activa',res:'Misión patrocinada por '+p.partner+'.',pasos:[{t:'Llegá a '+p.partner,ck:'gps',p:'Buscalo en el mapa.'},{t:'Objetivo secreto: '+p.obj,ck:'foto',p:'Sin apuro, disfrutalo.'}]});
+  save();route();toast('Misión publicada en la app')},
+ rechazarPat:v=>{db.patro.find(x=>x.id===v).estado='Rechazada';save();route();toast('Propuesta rechazada')},
+ mimg:v=>{ui.mimg=v;document.querySelectorAll('[data-act=mimg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))},
+ susp:v=>{const u=db.usuarios.find(x=>x.nombre===v);u.estado=u.estado==='suspendido'?'activo':'suspendido';save();route();toast(u.estado==='suspendido'?'Usuario suspendido':'Usuario reactivado')},
+ ocultar:v=>{const r=db.reportes.find(x=>x.id===v);r.estado='Historia ocultada';const h=db.historias.find(x=>x.id===r.historia);if(h)h.oculta=true;save();route();toast('Historia ocultada')},
+ descartar:v=>{db.reportes.find(x=>x.id===v).estado='Descartado';save();route()},
+ togHist:v=>{const h=db.historias.find(x=>x.id===v);h.oculta=!h.oculta;save();route()},
+ liq:v=>{const [n,st]=v.split('|');db.liq[n]=st;save();route();toast(st==='Enviada'?'Liquidación enviada al partner':'Marcada como cobrada')},
+ aprobComm:v=>{db.comms.find(x=>x.id===v).estado='Aprobado';save();route();toast('Aprobado · ya se puede enviar')},
+ enviarComm:v=>{const c=db.comms.find(x=>x.id===v);c.estado='Enviado';
+  if(c.tipo==='Promo en historias')db.historias.unshift({id:'h'+Date.now(),quien:'Misión Cumplida',u:'misioncumplida',img:'iguazu',mision:db.misiones[0].id,txt:c.titulo+'. '+c.cuerpo,likes:0,liked:false,cuando:'recién'});
+  if(c.tipo==='Aviso a partners'){const cv=db.msgs.find(x=>x.tipo==='admin');cv.items.push({de:'Equipo',txt:c.cuerpo});cv.nueva=true}
+  save();route();toast(c.tipo==='Newsletter'?'Se envía a '+db.usuarios.filter(u=>u.mails).length+' misioneros que aceptaron mails':c.tipo==='Aviso a partners'?'Les llegó a los partners en Mensajes':'Publicada en Comunidad')},
+ perm:v=>{const [id,m]=v.split('|');const e=db.equipo.find(x=>x.id===id);const i=e.mods.indexOf(m);i<0?e.mods.push(m):e.mods.splice(i,1);save();route()}
+});
+document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!['soc','amis','comm','miembro'].includes(k))return;e.preventDefault();e.stopImmediatePropagation();const d=Object.fromEntries(new FormData(f));
+ if(k==='soc'){let s=f.dataset.v?db.socios.find(x=>x.id===f.dataset.v):null;const o={nombre:d.nombre.trim(),rubro:d.rubro,zona:d.zona.trim(),comision:Math.max(0,+d.comision||0),contrato:d.contrato};if(d.estado)o.estado=d.estado;
+  if(s){const old=s.nombre;Object.assign(s,o);if(old!==s.nombre)db.acts.forEach(a=>{if(a.partner===old)a.partner=s.nombre})}else{s=Object.assign({id:'s'+Date.now(),estado:'fundador',codigo:'MC-'+Math.random().toString(36).slice(2,6).toUpperCase()},o);db.socios.push(s)}
+  save();go('#admin-partner-'+s.id);route();toast(f.dataset.v?'Cambios guardados':'Partner creado · código '+s.codigo)}
+ if(k==='amis'){const pasos=[0,1,2].map(i=>({t:(d['p'+i]||'').trim(),ck:d['ck'+i],p:'Pista a definir.',code:'MISION',clave:'misiones'})).filter(x=>x.t);
+  let m=f.dataset.v?M(f.dataset.v):null;const o={t:d.t.trim(),res:d.res.trim(),tipo:d.tipo,zona:d.zona.trim(),pts:+d.pts||50,temp:d.temp,estado:d.estado,img:ui.mimg||(m?m.img:'selva')};
+  if(m){const keep=m.pasos;o.pasos=pasos.map((p,i)=>keep[i]&&keep[i].t===p.t&&keep[i].ck===p.ck?keep[i]:p);Object.assign(m,o)}else{m=Object.assign({id:'m'+Date.now(),x:20+Math.round(Math.random()*60),y:14+Math.round(Math.random()*34),dist:'—',icon:'pin',ins:'primera',hoy:0,pasos},o);db.misiones.push(m);db.progreso[m.id]=[]}
+  ui.mimg=null;save();go('#admin-misiones');toast('Misión guardada')}
+ if(k==='comm'){db.comms.unshift({id:'k'+Date.now(),tipo:d.tipo,publico:d.publico,titulo:d.titulo.trim(),cuerpo:d.cuerpo.trim(),estado:'Borrador'});save();route();toast('Borrador guardado')}
+ if(k==='miembro'){db.equipo.push({id:'e'+Date.now(),nombre:d.nombre.trim(),rol:d.rol.trim(),mods:[]});save();route();toast('Invitación lista · habilitale módulos')}
+},true);
+document.addEventListener('change',e=>{if(e.target.dataset.in2==='adm'){db.adm=e.target.value;save();route();toast('Ahora sos '+mem().nombre)}});
+document.addEventListener('input',e=>{if(e.target.dataset.in3==='uq'){ui.uq=e.target.value;const pos=e.target.selectionStart;route();const s=document.querySelector('[data-in3=uq]');if(s){s.focus();s.setSelectionRange(pos,pos)}}});
 
 route();
 }
