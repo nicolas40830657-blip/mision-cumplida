@@ -1,12 +1,16 @@
 # Misión Cumplida
 
-Prototipo navegable de la app del misionero (etapa 1): un juego de turismo por Misiones donde los usuarios cumplen misiones en lugares reales, suben de nivel (de Recién Llegado a Misionero de Ley) y reservan actividades de aliados locales.
+Prototipo navegable de la app (etapas 1 y 2: misionero y aliado): un juego de turismo por Misiones donde los usuarios cumplen misiones en lugares reales, suben de nivel (de Recién Llegado a Misionero de Ley) y reservan actividades de aliados locales.
 
 ## Cómo verlo
 
 Abrí `index.html` en el navegador. Funciona sin instalar nada y usa datos de ejemplo que se guardan solo en tu navegador.
 
-## Qué incluye
+## Cómo entrar
+
+Al abrirlo elegís el rol: misionero, aliado o administrador (el panel de administración llega en la etapa 3). Para volver a elegir: Perfil › Cambiar de rol, o en el aliado: Más › Cambiar de rol.
+
+## Qué incluye: misionero
 
 - Mapa de inicio con misiones, aliados y misioneros cerca
 - Misiones con pasos, pistas y check-in (GPS simulado, QR, foto o respuesta)
@@ -15,8 +19,16 @@ Abrí `index.html` en el navegador. Funciona sin instalar nada y usa datos de ej
 - Comunidad: historias con foto, menciones con @ y álbumes por misión
 - Notificaciones con contador
 
+## Qué incluye: aliado
+
+- Hoy: mapa con los misioneros que llegan y sus reservas
+- Reservas en lista o semana: confirmar, rechazar, cancelar, marcar asistencia o no vino
+- Escaneo del QR del misionero (al validarlo, el misionero avanza en su misión)
+- Actividades: crear y editar con foto, precios, cupos, horarios y promos; se ven al instante en la app
+- Ventas y métricas, opiniones con respuesta, misiones patrocinadas y mensajes
+- Botón fijo "Ver como misionero" para revisar cómo queda lo publicado
+
 ## Próximas etapas
 
-1. Panel del aliado
-2. Panel de administración
-3. Conexión a Supabase (login, base de datos, fotos y tiempo real) y publicación
+1. Panel de administración
+2. Conexión a Supabase (login, base de datos, fotos y tiempo real) y publicación

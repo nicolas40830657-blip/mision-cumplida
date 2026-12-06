@@ -231,17 +231,36 @@ nav.bar .qr svg{width:26px;height:26px}
 .conf i{position:absolute;top:-10px;width:8px;height:14px;border-radius:2px;animation:fall 1.8s ease-in forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.6}}
 </style>
+<style>
+#asbar{position:absolute;top:0;left:0;right:0;z-index:30;display:none;padding:10px 14px;background:rgba(233,200,119,.95);color:#0B110E;font-size:13px;font-weight:600;text-align:center}
+#asbar a{color:#0B110E}
+.asmode #asbar{display:block}.asmode .maptop{top:50px}.asmode .head{padding-top:48px}.asmode .det .cover .ibtn{top:50px}
+#s-entrar{padding:0}
+.entry{position:relative;min-height:100%;display:flex;align-items:flex-end}.entry>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.42)}
+.entryin{position:relative;padding:28px 18px 34px;display:flex;flex-direction:column;gap:8px;width:100%}.entryin h1{font-size:44px}
+.rolecard{display:flex;gap:14px;align-items:center;padding:16px;border-radius:20px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);cursor:pointer;text-align:left;color:var(--ink);width:100%}
+.rolecard i{width:14px;height:14px;border-radius:7px;flex:none}.rolecard span{flex:1}.rolecard b{display:block;font-size:16px}.rolecard small{color:var(--soft);font-size:13px}
+.day{display:flex;gap:10px;padding:10px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);margin-bottom:8px}.day.today{border-color:var(--lime)}
+.ev{font-size:13px;padding:6px 10px;border-radius:10px;background:var(--card);border-left:3px solid var(--lime)}.ev.pend{border-left-color:var(--gold)}
+.barr{display:grid;grid-template-columns:70px minmax(0,1fr) 28px;gap:10px;align-items:center;font-size:13px;margin-bottom:8px}.barr i{display:block;height:12px;border-radius:6px;background:var(--lime)}.barr b{text-align:right}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pics{display:flex;gap:8px;overflow-x:auto;margin-top:8px}.pics button,.pics .up{flex:none;width:74px;height:74px;border-radius:14px;overflow:hidden;padding:0;border:2px solid transparent;background:var(--card);cursor:pointer}
+.pics button[aria-pressed=true]{border-color:var(--lime)}.pics img{width:100%;height:100%;object-fit:cover;display:block}
+.pics .up{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;border:1px dashed rgba(255,255,255,.25)}.pics .up svg{width:20px;height:20px}
+.msg{max-width:80%;padding:10px 14px;border-radius:18px 18px 18px 6px;background:var(--panel);border:1px solid var(--line);align-self:flex-start}
+.msg.mine{align-self:flex-end;background:rgba(198,240,107,.14);border-color:rgba(198,240,107,.3);border-radius:18px 18px 6px 18px}
+.vcm svg{width:18px;height:18px;flex:none}
+@media(max-width:400px){.vcm span{display:none}}
+</style>
+<section class="screen" id="s-entrar" aria-label="Entrar"></section>
+<section class="screen" id="s-aliado" aria-label="Panel del aliado"></section>
+<section class="screen" id="s-admin" aria-label="Administración"></section>
+<div id="asbar" role="status"></div>
 <div class="bubble" id="bubble" role="dialog" aria-label="Notificaciones"></div>
 <div class="overlay" id="ov"><div class="panel" id="ovp"></div></div>
 <div class="overlay win" id="win"><div class="conf" id="conf"></div><div class="panel" id="winp"></div></div>
 
-<nav class="bar" aria-label="Navegación principal">
-<a href="#mapa" data-tab="mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</a>
-<a href="#misiones" data-tab="misiones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Misiones</a>
-<button class="qr" data-act="qr" aria-label="Mi QR y check-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg></button>
-<a href="#actividades" data-tab="actividades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15c3 2 6 2 9 0s6-2 9 0"/><path d="M7 11l10-6"/><path d="M15 4l3 2"/></svg>Actividades</a>
-<a href="#yo" data-tab="yo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Yo</a>
-</nav>
+<nav class="bar" id="nav" aria-label="Navegación principal"></nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
@@ -257,6 +276,7 @@ const dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const DIAS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const fd=s=>{const [y,m,d]=s.split('-').map(Number);const x=new Date(y,m-1,d);return (dk(x)===dk(today)?'Hoy':dk(x)===dk(addD(1))?'Mañana':DIAS[x.getDay()]+' '+d+'/'+m)};
 const IMG={iguazu:'img/iguazu.jpg',agua:'img/agua.jpg',selva:'img/selva.jpg',tierra:'img/tierra.jpg'};
+const src=k=>IMG[k]||k;
 const I=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
 const IC={
  back:I('<path d="M15 6l-6 6 6 6"/>'),bell:I('<path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/>'),
@@ -268,7 +288,7 @@ const IC={
  heart:I('<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/>'),flame:I('<path d="M12 21c4 0 7-3 7-7 0-5-5-6-5-11-3 2-5 5-5 8-1-1-2-2-2-4-2 2-2 4-2 7 0 4 3 7 7 7z"/>'),
  star:I('<path d="M12 3l2.6 6 6.4.5-4.9 4.2 1.5 6.3L12 16.7 6.4 20l1.5-6.3L3 9.5 9.4 9z"/>'),at:I('<circle cx="12" cy="12" r="4"/><path d="M16 12v1.5a2.5 2.5 0 005 0V12a9 9 0 10-4 7.5"/>'),
  users:I('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18.5 14.5c1.6.7 2.7 2.4 3 5.5"/>'),
- down:I('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),mate:I('<path d="M7 9h10l-1 11H8z"/><path d="M15 9l3-6"/><path d="M7 13h10"/>'),gift:I('<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18"/>')
+ eye:I('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),down:I('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),mate:I('<path d="M7 9h10l-1 11H8z"/><path d="M15 9l3-6"/><path d="M7 13h10"/>'),gift:I('<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18"/>')
 };
 const NIV=[[0,'Recién Llegado'],[300,'Vecino'],[800,'Amigo'],[1500,'Hermano'],[3000,'Misionero de Ley']];
 const nivelIdx=p=>{let i=0;NIV.forEach(([m],k)=>{if(p>=m)i=k});return i};
@@ -302,7 +322,20 @@ function seed(){return{
   {id:'a4',t:'Atardecer en el Paraná',partner:'Lanchas del Río',zona:'Posadas',img:'iguazu',precio:15000,normal:18000,dur:'1 h 30',rating:4.6,ops:30,horas:['18:00'],cupo:12,desc:'Paseo en lancha por la costa al caer el sol. Con chaleco y guía.'}
  ],
  tomados:{},
- reservas:[{id:'r1',act:'a2',fecha:dk(addD(2)),hora:'09:00',pers:2,estado:'confirmada',qr:'QR-LM92'}],
+ reservas:[
+  {id:'r1',act:'a2',quien:'Lucía Medina',fecha:dk(addD(2)),hora:'09:00',pers:2,estado:'confirmada',qr:'QR-LM92'},
+  {id:'r2',act:'a1',quien:'Sofía Benítez',fecha:dk(today),hora:'11:30',pers:2,estado:'confirmada',qr:'QR-SB11'},
+  {id:'r3',act:'a1',quien:'Juan Ríos',fecha:dk(today),hora:'16:00',pers:1,estado:'pendiente',qr:'QR-JR16'},
+  {id:'r4',act:'a1',quien:'Tomás Krause',fecha:dk(addD(-1)),hora:'10:00',pers:2,estado:'asistio',qr:'QR-TK10'},
+  {id:'r5',act:'a1',quien:'Martín Duarte',fecha:dk(addD(-3)),hora:'16:00',pers:3,estado:'asistio',qr:'QR-MD16'},
+  {id:'r6',act:'a1',quien:'Valentina Ortiz',fecha:dk(addD(1)),hora:'10:00',pers:4,estado:'confirmada',qr:'QR-VO10'},
+  {id:'r7',act:'a1',quien:'Ana Kowalski',fecha:dk(addD(-2)),hora:'11:30',pers:1,estado:'novino',qr:'QR-AK11'},
+  {id:'r8',act:'a1',quien:'Diego Silva',fecha:dk(addD(-5)),hora:'10:00',pers:2,estado:'asistio',qr:'QR-DS10'}
+ ],
+ role:null,partner:'Kayak El Arroyo',pcfg:{auto:true,comision:1500,fundador:dk(addD(60))},visitas:{a1:184,a2:240,a3:90,a4:130},
+ opiniones:[{id:'o1',act:'a1',quien:'Tomás Krause',est:5,txt:'El guía súper paciente. Nunca había remado y salí con ganas de volver.',resp:''},{id:'o2',act:'a1',quien:'Martín Duarte',est:4,txt:'Muy lindo el arroyo. Llegamos un poco antes y tuvimos que esperar.',resp:'¡Gracias, Martín! Ya sumamos un mate para la espera.'},{id:'o3',act:'a2',quien:'Sofía Benítez',est:5,txt:'Aprendí cinco árboles nativos.',resp:''}],
+ patro:[{id:'p1',partner:'Kayak El Arroyo',t:'Remo al Atardecer',obj:'Remar hasta la curva del arroyo y fotografiar el reflejo del sol',pts:120,temp:'Verano',estado:'En revisión'}],
+ msgs:[{id:'c1',con:'Sofía Benítez',tipo:'misionero',nueva:true,items:[{de:'Sofía Benítez',txt:'¡Hola! Hoy a las 11:30 vamos dos. ¿Hay que llevar algo?'}]},{id:'c2',con:'Equipo Misión Cumplida',tipo:'admin',nueva:false,items:[{de:'Equipo',txt:'¡Bienvenidos como Socios Fundadores! Los primeros 3 meses no pagan comisión. Cualquier duda, escribinos acá.'}]},{id:'c3',con:'Juan Ríos',tipo:'misionero',nueva:false,items:[{de:'Juan Ríos',txt:'¿Se puede ir con zapatillas?'},{de:'yo',txt:'Sí, pero que se puedan mojar.'}]}],
  historias:[
   {id:'h1',quien:'Sofía Benítez',u:'sofi',img:'agua',mision:'m1',txt:'Dos minutos en silencio en el arroyo y conté 6 pájaros. Gracias @lucia por recomendarme el kayak.',likes:24,liked:false,cuando:'hace 2 h'},
   {id:'h2',quien:'Tomás Krause',u:'tomas',img:'iguazu',mision:'m5',txt:'Un brazo para Brasil y otro para Paraguay. Misión cumplida con @sofi.',likes:41,liked:true,cuando:'ayer'},
@@ -318,10 +351,10 @@ function seed(){return{
  progreso:{m1:[],m2:[],m3:[],m4:[],m5:[0,1],m6:[]},
  fotos:{}
 }}
-const KEY='mc-app-v1';let db;
+const KEY='mc-app-v2';let db;
 try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!db||!db.me)db=seed();
-const save=()=>{try{const c=JSON.parse(JSON.stringify(db));c.fotos={};const ok=s=>typeof s==='string'&&!s.startsWith('blob:');c.historias.forEach(h=>{if(!ok(h.img))h.img='selva'});for(const k in c.album)c.album[k]=c.album[k].filter(ok);localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
+const save=()=>{try{const c=JSON.parse(JSON.stringify(db));c.fotos={};const ok=s=>typeof s==='string'&&!s.startsWith('blob:');c.historias.forEach(h=>{if(!ok(h.img))h.img='selva'});c.acts.forEach(a=>{if(!ok(a.img))a.img='agua'});for(const k in c.album)c.album[k]=c.album[k].filter(ok);localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
 const INS={primera:['Primera misión',IC.star],polvo:['Primer Polvo',IC.mount],remero:['Remero',IC.kayak],mate:['Primer Mate',IC.mate],atardecer:['Cazador de Atardeceres',IC.sun],baqueano:['Baqueano',IC.mount],frontera:['De Frontera',IC.pin],pies:['Pies Colorados',IC.mount]};
 const OTROS=[['Martín Duarte','Oberá',3120],['Sofía Benítez','Posadas',1620],['Tomás Krause','Posadas',880],['Juan Ríos','Posadas',180],['Valentina Ortiz','Oberá',60],['Ana Kowalski','Oberá',540]];
 const ui={tab:'mapa',sheet:false,pin:null,mfil:'todas',mview:'lista',afil:'todas',sel:{},pers:2,rank:'ciudad'};
@@ -330,7 +363,7 @@ const ini=n=>n.split(' ').map(s=>s[0]).join('').slice(0,2);
 const tagT=t=>'<span class="tag t-'+t+'">'+({libre:'Libre · gratis',aliada:'Aliada',base:'Base aliada'}[t])+'</span>';
 const pinColor=t=>t==='libre'?'var(--lime)':t==='aliada'?'var(--clay)':'#EEF3EE';
 const isDone=m=>db.me.cumplidas.includes(m.id);
-const stepDone=(m,i)=>m.pasos[i].ck==='reserva'?db.reservas.some(r=>r.act===m.act&&r.estado!=='cancelada'):(db.progreso[m.id]||[]).includes(i);
+const stepDone=(m,i)=>m.pasos[i].ck==='reserva'?db.reservas.some(r=>r.act===m.act&&r.quien===db.me.nombre&&r.estado!=='cancelada'):(db.progreso[m.id]||[]).includes(i);
 const libres=(a,f,h)=>a.cupo-((db.tomados[a.id+f+h])||0)-db.reservas.filter(r=>r.act===a.id&&r.fecha===f&&r.hora===h&&r.estado!=='cancelada').reduce((s,r)=>s+r.pers,0);
 
 /* ---------- Mapa ---------- */
@@ -345,12 +378,12 @@ function renderMapa(){
  $('#map').innerHTML=mapHTML(false);
  const p=db.me.puntos,i=nivelIdx(p);
  $('#lvlChip').innerHTML='<span class="av">'+ini(db.me.nombre)+'</span><span><b>'+NIV[i][1]+'</b><small>'+p+' pts · racha '+db.me.racha+' días</small></span>';
- if(ui.pin){const m=M(ui.pin);$('#peek').innerHTML='<div class="peek"><img src="'+IMG[m.img]+'" alt=""><div style="flex:1"><b>'+esc(m.t)+'</b><div class="sub">'+esc(m.zona)+' · '+m.dist+' · '+m.hoy+' misioneros hoy</div></div><a class="btn sm pri" style="display:grid;place-items:center;text-decoration:none" href="#mision-'+m.id+'">Ver</a></div>'}else $('#peek').innerHTML='';
+ if(ui.pin){const m=M(ui.pin);$('#peek').innerHTML='<div class="peek"><img src="'+src(m.img)+'" alt=""><div style="flex:1"><b>'+esc(m.t)+'</b><div class="sub">'+esc(m.zona)+' · '+m.dist+' · '+m.hoy+' misioneros hoy</div></div><a class="btn sm pri" style="display:grid;place-items:center;text-decoration:none" href="#mision-'+m.id+'">Ver</a></div>'}else $('#peek').innerHTML='';
  const md=db.misiones.find(m=>!isDone(m))||db.misiones[0];
  const next=NIV[i+1];const pct=next?Math.round((p-NIV[i][0])/(next[0]-NIV[i][0])*100):100;
- $('#sheetIn').innerHTML='<button class="hero" data-go="#mision-'+md.id+'"><img src="'+IMG[md.img]+'" alt=""><div><small>Misión del día · '+esc(md.zona)+' · '+md.dist+'</small><h3>'+esc(md.t)+'</h3><span style="display:flex;justify-content:space-between;align-items:center"><span class="sub" style="color:#DDE5DF">'+esc(md.res)+'</span><span class="pts">+'+md.pts+'</span></span></div></button>'+
+ $('#sheetIn').innerHTML='<button class="hero" data-go="#mision-'+md.id+'"><img src="'+src(md.img)+'" alt=""><div><small>Misión del día · '+esc(md.zona)+' · '+md.dist+'</small><h3>'+esc(md.t)+'</h3><span style="display:flex;justify-content:space-between;align-items:center"><span class="sub" style="color:#DDE5DF">'+esc(md.res)+'</span><span class="pts">+'+md.pts+'</span></span></div></button>'+
  '<div class="sec"><h2>Tu progreso</h2><a href="#yo">Ver todo</a></div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><b>'+NIV[i][1]+'</b><span class="sub">'+(next?(next[0]-p)+' pts para '+next[1]:'Nivel máximo')+'</span></div><div class="prog"><i style="width:'+pct+'%"></i></div>'+
- '<div class="sec"><h2>Misiones cerca</h2><a href="#misiones">Todas</a></div><div class="hscroll">'+db.misiones.filter(m=>!isDone(m)).map(m=>'<button class="mini" data-go="#mision-'+m.id+'"><img src="'+IMG[m.img]+'" alt=""><div><b>'+esc(m.t)+'</b><span class="sub">'+m.dist+' · <span style="color:var(--lime)">+'+m.pts+'</span></span></div></button>').join('')+'</div>'+
+ '<div class="sec"><h2>Misiones cerca</h2><a href="#misiones">Todas</a></div><div class="hscroll">'+db.misiones.filter(m=>!isDone(m)).map(m=>'<button class="mini" data-go="#mision-'+m.id+'"><img src="'+src(m.img)+'" alt=""><div><b>'+esc(m.t)+'</b><span class="sub">'+m.dist+' · <span style="color:var(--lime)">+'+m.pts+'</span></span></div></button>').join('')+'</div>'+
  '<div class="sec"><h2>Novedades</h2><a href="#comunidad">Comunidad</a></div>'+db.historias.slice(0,2).map(h=>'<div class="news"><span class="av">'+ini(h.quien)+'</span><div style="flex:1;font-size:13px"><b>'+esc(h.quien.split(' ')[0])+'</b> cumplió '+esc(M(h.mision).t)+'<div class="sub">'+esc(h.cuando)+'</div></div></div>').join('')+'<p class="sample">Datos de ejemplo. El mapa real será satelital, con este estilo.</p>';
 }
 
@@ -361,13 +394,13 @@ function renderMisiones(){
  '<div class="seg" role="group" aria-label="Vista"><button data-act="mview" data-v="lista" aria-pressed="'+(ui.mview==='lista')+'">Lista</button><button data-act="mview" data-v="mapa" aria-pressed="'+(ui.mview==='mapa')+'">Mapa</button></div>'+
  '<div class="chips">'+[['todas','Todas'],['libre','Gratis'],['aliada','Aliadas'],['base','Comercios'],['hechas','Cumplidas']].map(([v,l])=>'<button class="chip" data-act="mfil" data-v="'+v+'" aria-pressed="'+(f===v)+'">'+l+'</button>').join('')+'</div><div style="height:12px"></div>'+
  (ui.mview==='mapa'?'<div class="minimap">'+mapHTML(true)+'</div><p class="sample pad">Tocá un punto para ver la misión.</p>':
- '<div class="pad">'+(list.length?list.map(m=>{const n=m.pasos.filter((_,i)=>stepDone(m,i)).length;return '<button class="card" data-go="#mision-'+m.id+'"><img src="'+IMG[m.img]+'" alt=""><div class="body">'+tagT(m.tipo)+'<h3>'+esc(m.t)+'</h3><span class="sub">'+esc(m.zona)+' · '+m.dist+' · '+(isDone(m)?'<span style="color:var(--lime)">Cumplida</span>':n+'/'+m.pasos.length+' pasos')+'</span></div><span class="pts">+'+m.pts+'</span></button>'}).join(''):'<p class="sub" style="text-align:center;padding:30px">Todavía no hay misiones acá. ¡Salí a buscarlas!</p>')+'</div>');
+ '<div class="pad">'+(list.length?list.map(m=>{const n=m.pasos.filter((_,i)=>stepDone(m,i)).length;return '<button class="card" data-go="#mision-'+m.id+'"><img src="'+src(m.img)+'" alt=""><div class="body">'+tagT(m.tipo)+'<h3>'+esc(m.t)+'</h3><span class="sub">'+esc(m.zona)+' · '+m.dist+' · '+(isDone(m)?'<span style="color:var(--lime)">Cumplida</span>':n+'/'+m.pasos.length+' pasos')+'</span></div><span class="pts">+'+m.pts+'</span></button>'}).join(''):'<p class="sub" style="text-align:center;padding:30px">Todavía no hay misiones acá. ¡Salí a buscarlas!</p>')+'</div>');
 }
 function renderMision(id){
  const m=M(id);if(!m)return go('#misiones');
  const done=isDone(m);let first=-1;m.pasos.forEach((_,i)=>{if(first<0&&!stepDone(m,i))first=i});
  const ins=INS[m.ins];
- $('#s-mision').innerHTML='<div class="cover"><img src="'+IMG[m.img]+'" alt="'+esc(m.t)+'"><a class="ibtn" style="left:14px" href="#misiones" aria-label="Volver">'+IC.back+'</a><button class="ibtn" style="right:14px" data-act="bell" aria-label="Notificaciones">'+IC.bell+bellBadge()+'</button></div>'+
+ $('#s-mision').innerHTML='<div class="cover"><img src="'+src(m.img)+'" alt="'+esc(m.t)+'"><a class="ibtn" style="left:14px" href="#misiones" aria-label="Volver">'+IC.back+'</a><button class="ibtn" style="right:14px" data-act="bell" aria-label="Notificaciones">'+IC.bell+bellBadge()+'</button></div>'+
  '<div class="bodyx">'+tagT(m.tipo)+'<h1>'+esc(m.t)+'</h1><p class="sub" style="margin:-6px 0 0">'+esc(m.res)+'</p>'+
  '<div class="facts"><div><b>'+m.dist+'</b><span>'+esc(m.zona)+'</span></div><div><b style="color:var(--lime)">+'+m.pts+'</b><span>puntos</span></div><div><b>'+m.hoy+'</b><span>misioneros hoy</span></div></div>'+
  '<div class="reward"><span class="bdg got" style="flex:none"><i style="width:48px;height:48px">'+ins[1]+'</i></span><div><b>Recompensa</b><div class="sub">+'+m.pts+' puntos e insignia '+ins[0]+(m.act?' · precio misionero en '+esc(A(m.act).partner):'')+'</div></div></div>'+
@@ -406,16 +439,16 @@ function win(m){
 
 /* ---------- Actividades ---------- */
 function renderActividades(){
- const f=ui.afil;const list=db.acts.filter(a=>f==='todas'||(f==='hoy'?a.horas.some(h=>libres(a,dk(today),h)>0):a.zona===f));
- $('#s-actividades').innerHTML='<div class="head"><h1>Actividades</h1><a class="btn sm" style="display:grid;place-items:center;text-decoration:none" href="#reservas">Mis reservas ('+db.reservas.filter(r=>r.estado==='confirmada').length+')</a></div>'+
+ const f=ui.afil;const list=db.acts.filter(a=>a.activa!==false).filter(a=>f==='todas'||(f==='hoy'?a.horas.some(h=>libres(a,dk(today),h)>0):a.zona===f));
+ $('#s-actividades').innerHTML='<div class="head"><h1>Actividades</h1><a class="btn sm" style="display:grid;place-items:center;text-decoration:none" href="#reservas">Mis reservas ('+db.reservas.filter(r=>r.quien===db.me.nombre&&(r.estado==='confirmada'||r.estado==='pendiente')).length+')</a></div>'+
  '<div class="chips">'+[['todas','Todas'],['hoy','Con lugar hoy'],['Oberá','Oberá'],['Posadas','Posadas'],['El Soberbio','El Soberbio']].map(([v,l])=>'<button class="chip" data-act="afil" data-v="'+v+'" aria-pressed="'+(f===v)+'">'+l+'</button>').join('')+'</div><div style="height:12px"></div><div class="pad">'+
- list.map(a=>'<button class="big" data-go="#actividad-'+a.id+'"><img src="'+IMG[a.img]+'" alt="'+esc(a.t)+'"><div class="body"><div style="display:flex;justify-content:space-between;gap:8px"><span class="sub">'+esc(a.partner)+' · '+esc(a.zona)+'</span><span class="sub" style="display:flex;gap:4px;align-items:center;color:var(--gold)">'+IC.star.replace('aria-hidden','style="width:14px;height:14px" aria-hidden')+a.rating+'</span></div><h3 style="font-size:20px">'+esc(a.t)+'</h3><div style="display:flex;justify-content:space-between;align-items:center"><div class="price"><b>'+money(a.precio)+'</b><s>'+money(a.normal)+'</s></div><span class="sub">'+a.dur+'</span></div>'+(a.mision?'<span class="tag t-libre" style="align-self:flex-start">Incluye misión '+esc(M(a.mision).t)+'</span>':'')+'</div></button>').join('')+'<p class="sample">Precios y opiniones de ejemplo.</p></div>';
+ list.map(a=>'<button class="big" data-go="#actividad-'+a.id+'"><img src="'+src(a.img)+'" alt="'+esc(a.t)+'"><div class="body"><div style="display:flex;justify-content:space-between;gap:8px"><span class="sub">'+esc(a.partner)+' · '+esc(a.zona)+'</span><span class="sub" style="display:flex;gap:4px;align-items:center;color:var(--gold)">'+IC.star.replace('aria-hidden','style="width:14px;height:14px" aria-hidden')+a.rating+'</span></div><h3 style="font-size:20px">'+esc(a.t)+'</h3><div style="display:flex;justify-content:space-between;align-items:center"><div class="price"><b>'+money(a.precio)+'</b><s>'+money(a.normal)+'</s></div><span class="sub">'+a.dur+'</span></div>'+(a.promo?'<span class="tag t-aliada" style="align-self:flex-start">Promo: '+esc(a.promo)+'</span>':'')+(a.mision?'<span class="tag t-libre" style="align-self:flex-start">Incluye misión '+esc(M(a.mision).t)+'</span>':'')+'</div></button>').join('')+'<p class="sample">Precios y opiniones de ejemplo.</p></div>';
 }
 function renderActividad(id){
  const a=A(id);if(!a)return go('#actividades');
  const days=[0,1,2,3,4,5].map(n=>dk(addD(n)));
  const s=ui.sel[a.id]||{};
- $('#s-actividad').innerHTML='<div class="cover"><img src="'+IMG[a.img]+'" alt="'+esc(a.t)+'"><a class="ibtn" style="left:14px" href="#actividades" aria-label="Volver">'+IC.back+'</a></div>'+
+ $('#s-actividad').innerHTML='<div class="cover"><img src="'+src(a.img)+'" alt="'+esc(a.t)+'"><a class="ibtn" style="left:14px" href="#actividades" aria-label="Volver">'+IC.back+'</a></div>'+
  '<div class="bodyx"><span class="sub">'+esc(a.partner)+' · '+esc(a.zona)+'</span><h1>'+esc(a.t)+'</h1>'+
  '<div class="facts"><div><b>'+a.dur+'</b><span>duración</span></div><div><b style="color:var(--gold)">'+a.rating+'</b><span>'+a.ops+' opiniones</span></div><div><b>'+a.cupo+'</b><span>lugares por turno</span></div></div>'+
  '<p style="margin:0">'+esc(a.desc)+'</p>'+(a.mision?'<a class="reward" href="#mision-'+a.mision+'" style="text-decoration:none;color:var(--ink)"><span style="color:var(--lime)">'+IC.star+'</span><div><b>Incluye la misión '+esc(M(a.mision).t)+'</b><div class="sub">+'+M(a.mision).pts+' puntos y un objetivo secreto</div></div></a>':'')+
@@ -429,9 +462,9 @@ function qrSVG(code){let h=0;for(const c of code)h=(h*31+c.charCodeAt(0))>>>0;co
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){if((x<8&&y<8)||(x>N-9&&y<8)||(x<8&&y>N-9))continue;h=(h*1103515245+12345)>>>0;if(h%7<3)r+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="#0B110E"/>'}
  return '<svg viewBox="-1 -1 27 27" role="img" aria-label="Código QR '+esc(code)+'">'+r+fin(0,0)+fin(N-7,0)+fin(0,N-7)+'</svg>'}
 function renderReservas(){
- const rs=db.reservas.slice().sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
+ const rs=db.reservas.filter(r=>r.quien===db.me.nombre).sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
  $('#s-reservas').innerHTML='<div class="head"><a class="ibtn" href="#actividades" aria-label="Volver">'+IC.back+'</a><h1 style="flex:1">Mis reservas</h1></div><div class="pad">'+
- (rs.length?rs.map(r=>{const a=A(r.act);const c=r.estado==='cancelada';return '<div class="step" style="margin-bottom:12px'+(c?';opacity:.55':'')+'"><div style="display:flex;gap:12px;align-items:center"><img src="'+IMG[a.img]+'" alt="" style="width:64px;height:64px;border-radius:14px;object-fit:cover"><div style="flex:1"><b>'+esc(a.t)+'</b><div class="sub">'+fd(r.fecha)+' · '+r.hora+' · '+r.pers+' pers.</div><div class="sub">'+(c?'Cancelada':'Confirmada · pagás allá '+money(a.precio*r.pers))+'</div></div></div>'+
+ (rs.length?rs.map(r=>{const a=A(r.act);const c=r.estado==='cancelada'||r.estado==='asistio'||r.estado==='novino';return '<div class="step" style="margin-bottom:12px'+(c?';opacity:.55':'')+'"><div style="display:flex;gap:12px;align-items:center"><img src="'+src(a.img)+'" alt="" style="width:64px;height:64px;border-radius:14px;object-fit:cover"><div style="flex:1"><b>'+esc(a.t)+'</b><div class="sub">'+fd(r.fecha)+' · '+r.hora+' · '+r.pers+' pers.</div><div class="sub">'+(r.estado==='cancelada'?'Cancelada':r.estado==='pendiente'?'Esperando confirmación de '+esc(a.partner):r.estado==='asistio'?'Asististe':r.estado==='novino'?'No asististe':'Confirmada · pagás allá '+money(a.precio*r.pers))+'</div></div></div>'+
   (c?'':'<div style="display:flex;gap:8px"><button class="btn sm pri" data-act="verqr" data-v="'+r.id+'">Ver QR</button><a class="btn sm" style="display:grid;place-items:center;text-decoration:none" href="#actividad-'+a.id+'">Cambiar turno</a><button class="btn sm" data-act="cancelar" data-v="'+r.id+'">Cancelar</button></div>')+'</div>'}).join(''):'<p class="sub" style="text-align:center;padding:40px 0">Todavía no reservaste nada. Las actividades suman misiones.</p>')+'</div>';
 }
 
@@ -459,8 +492,8 @@ function renderPerfil(){
  '<div class="f"><label for="pn">Nombre</label><input id="pn" value="'+esc(me.nombre)+'" data-in="nombre"></div><div class="f"><label for="pu">Usuario (para que te mencionen con @)</label><input id="pu" value="'+esc(me.user)+'" data-in="user"></div>'+
  '<div><b>Lo que te gusta</b><div class="sub" style="margin-bottom:8px">Usamos esto para sugerirte misiones.</div><div style="display:flex;flex-wrap:wrap;gap:8px">'+ints.map(t=>'<button class="chip" data-act="int" data-v="'+t+'" aria-pressed="'+me.intereses.includes(t)+'">'+t+'</button>').join('')+'</div></div>'+
  '<div class="menu"><button data-act="tog" data-v="mails" role="switch" aria-checked="'+me.mails+'"><span>Recibir novedades por mail</span><b style="color:'+(me.mails?'var(--lime)':'var(--soft)')+'">'+(me.mails?'Sí':'No')+'</b></button><button data-act="tog" data-v="sonido" role="switch" aria-checked="'+me.sonido+'"><span>Sonidos al cumplir misiones</span><b style="color:'+(me.sonido?'var(--lime)':'var(--soft)')+'">'+(me.sonido?'Sí':'No')+'</b></button></div>'+
- '<div><b>Historial</b>'+(hist.length?hist.map(m=>'<div class="news"><img src="'+IMG[m.img]+'" alt="" style="width:44px;height:44px;border-radius:12px;object-fit:cover"><div style="flex:1"><b style="font-size:14px">'+esc(m.t)+'</b><div class="sub">'+esc(m.zona)+'</div></div><span class="pts">+'+m.pts+'</span></div>').join(''):'<p class="sub">Todavía no cumpliste misiones.</p>')+'</div>'+
- '<button class="btn" data-act="reset">Reiniciar datos de ejemplo</button></div>';
+ '<div><b>Historial</b>'+(hist.length?hist.map(m=>'<div class="news"><img src="'+src(m.img)+'" alt="" style="width:44px;height:44px;border-radius:12px;object-fit:cover"><div style="flex:1"><b style="font-size:14px">'+esc(m.t)+'</b><div class="sub">'+esc(m.zona)+'</div></div><span class="pts">+'+m.pts+'</span></div>').join(''):'<p class="sub">Todavía no cumpliste misiones.</p>')+'</div>'+
+ '<a class="btn" style="display:grid;place-items:center;text-decoration:none" href="#entrar">Cambiar de rol (prototipo)</a><button class="btn" data-act="reset">Reiniciar datos de ejemplo</button></div>';
 }
 
 /* ---------- Comunidad ---------- */
@@ -473,8 +506,8 @@ function renderComunidad(){
  (q!==undefined?'<div class="sugg">'+users.filter(u=>u.startsWith(q.toLowerCase())).map(u=>'<button type="button" class="chip" data-act="mention" data-v="'+u+'">@'+u+'</button>').join('')+'</div>':'')+
  (ui.draftImg?'<img src="'+ui.draftImg+'" alt="Foto adjunta" style="width:100%;border-radius:14px;max-height:200px;object-fit:cover">':'')+
  '<div style="display:flex;gap:8px;justify-content:space-between"><label class="btn sm" style="display:flex;gap:6px;align-items:center;cursor:pointer">'+IC.cam.replace('aria-hidden','style="width:16px;height:16px" aria-hidden')+'Foto<input type="file" accept="image/*" data-storyimg="1" style="display:none"></label><button class="btn sm pri" type="submit">Publicar</button></div></form>'+
- db.historias.map(h=>'<article class="story"><header><span class="av">'+ini(h.quien)+'</span><div style="flex:1"><b style="font-size:14px">'+esc(h.quien)+'</b><div class="sub">'+esc(M(h.mision)?.t||'')+' · '+esc(h.cuando)+'</div></div></header><img class="ph" src="'+(h.img.startsWith('blob:')||h.img.startsWith('data:')?h.img:IMG[h.img])+'" alt="Foto de '+esc(h.quien)+'"><p>'+withMentions(h.txt)+'</p><footer><button class="like" data-act="like" data-v="'+h.id+'" aria-pressed="'+h.liked+'">'+IC.heart+h.likes+'</button></footer></article>').join('')+
- '<div class="sec"><h2>Álbumes de recuerdos</h2></div>'+Object.entries(db.album).map(([mid,ph])=>'<div style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>'+esc(M(mid).t)+'</b><button class="btn sm" data-act="dl" aria-label="Descargar álbum en alta calidad">'+IC.down.replace('aria-hidden','style="width:16px;height:16px" aria-hidden')+'</button></div><div class="album">'+ph.map(p=>'<button data-act="dl" aria-label="Ver foto"><img src="'+(p.startsWith('blob:')||p.startsWith('data:')?p:IMG[p])+'" alt=""></button>').join('')+'</div></div>').join('')+'<p class="sample">Historias y fotos de ejemplo.</p></div>';
+ db.historias.map(h=>'<article class="story"><header><span class="av">'+ini(h.quien)+'</span><div style="flex:1"><b style="font-size:14px">'+esc(h.quien)+'</b><div class="sub">'+esc(M(h.mision)?.t||'')+' · '+esc(h.cuando)+'</div></div></header><img class="ph" src="'+(h.img.startsWith('blob:')||h.img.startsWith('data:')?h.img:src(h.img))+'" alt="Foto de '+esc(h.quien)+'"><p>'+withMentions(h.txt)+'</p><footer><button class="like" data-act="like" data-v="'+h.id+'" aria-pressed="'+h.liked+'">'+IC.heart+h.likes+'</button></footer></article>').join('')+
+ '<div class="sec"><h2>Álbumes de recuerdos</h2></div>'+Object.entries(db.album).map(([mid,ph])=>'<div style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>'+esc(M(mid).t)+'</b><button class="btn sm" data-act="dl" aria-label="Descargar álbum en alta calidad">'+IC.down.replace('aria-hidden','style="width:16px;height:16px" aria-hidden')+'</button></div><div class="album">'+ph.map(p=>'<button data-act="dl" aria-label="Ver foto"><img src="'+(p.startsWith('blob:')||p.startsWith('data:')?p:src(p))+'" alt=""></button>').join('')+'</div></div>').join('')+'<p class="sample">Historias y fotos de ejemplo.</p></div>';
 }
 
 /* ---------- Notificaciones y paneles ---------- */
@@ -490,15 +523,22 @@ let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on
 let ac;function chime(n){if(!db.me.sonido)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const notes=n>1?[523,659,784,1046]:[660,880];notes.forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*.11;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.45);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.5)})}catch(e){}}
 
 /* ---------- Rutas ---------- */
-const SCR=['mapa','misiones','actividades','yo','mision','actividad','reservas','perfil','comunidad'];
+const SCR=['mapa','misiones','actividades','yo','mision','actividad','reservas','perfil','comunidad','entrar','aliado','admin'];
 function go(h){location.hash=h}
 function route(){
- const h=location.hash.slice(1)||'mapa';const [s,id]=h.split(/-(.+)/);const scr=SCR.includes(s)?s:'mapa';
+ let h=location.hash.slice(1);if(!h)h=db.role==='aliado'?'aliado-mapa':db.role==='admin'?'admin':db.role?'mapa':'entrar';
+ const [s,id]=h.split(/-(.+)/);const scr=SCR.includes(s)?s:'mapa';
+ const r=scr==='aliado'?'aliado':scr==='admin'?'admin':scr==='entrar'?'none':'misionero';
+ const asMode=r==='misionero'&&!!db.role&&db.role!=='misionero';
+ $('#app').classList.toggle('asmode',asMode);$('#asbar').innerHTML=asMode?'Estás viendo como misionero · <a href="#'+(db.role==='aliado'?'aliado-mapa':'admin')+'">Volver al panel</a>':'';
  document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.id==='s-'+scr));
- const tab={mision:'misiones',actividad:'actividades',reservas:'actividades',perfil:'yo',comunidad:'yo'}[scr]||scr;
+ renderNav(r);
+ const sub=(id||'mapa').split('-')[0];
+ const tab=r==='aliado'?'aliado-'+({act:'acts',ventas:'mas',opiniones:'mas',patro:'mas',msgs:'mas',chat:'mas'}[sub]||sub):({mision:'misiones',actividad:'actividades',reservas:'actividades',perfil:'yo',comunidad:'yo'}[scr]||scr);
  document.querySelectorAll('nav.bar a').forEach(a=>{if(a.dataset.tab===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- ({mapa:renderMapa,misiones:renderMisiones,actividades:renderActividades,yo:renderYo,mision:()=>renderMision(id),actividad:()=>renderActividad(id),reservas:renderReservas,perfil:renderPerfil,comunidad:renderComunidad})[scr]();
- renderBell();
+ if(scr==='actividad'&&id&&ui.lastVis!==h){db.visitas[id]=(db.visitas[id]||0)+1;ui.lastVis=h;save()}
+ ({mapa:renderMapa,misiones:renderMisiones,actividades:renderActividades,yo:renderYo,mision:()=>renderMision(id),actividad:()=>renderActividad(id),reservas:renderReservas,perfil:renderPerfil,comunidad:renderComunidad,entrar:renderEntrar,aliado:()=>renderAliado(id),admin:renderAdmin})[scr]();
+ if(r==='misionero')renderBell();
 }
 let lastHash=location.hash;
 window.addEventListener('hashchange',()=>{const sc=location.hash!==lastHash;lastHash=location.hash;$('#bubble').classList.remove('on');route();if(sc){const s=document.querySelector('.screen.on');if(s)s.scrollTop=0}});
@@ -521,9 +561,9 @@ const ACT={
  turno:v=>{const [a,f,h]=v.split('|');ui.sel[a]={f,h};renderActividad(a)},
  pers:v=>{ui.pers=Math.max(1,Math.min(8,ui.pers+(+v)));const id=location.hash.split(/-(.+)/)[1];renderActividad(id)},
  reservar:v=>{const a=A(v),s=ui.sel[v];if(!s||!s.f)return;if(libres(a,s.f,s.h)<ui.pers){toast('No quedan '+ui.pers+' lugares en ese turno');return}
-  const old=db.reservas.find(r=>r.act===v&&r.estado==='confirmada');if(old)old.estado='cancelada';
-  const r={id:'r'+Date.now(),act:v,fecha:s.f,hora:s.h,pers:ui.pers,estado:'confirmada',qr:'QR-'+Math.random().toString(36).slice(2,6).toUpperCase()};db.reservas.push(r);
-  db.notis.unshift({id:'n'+Date.now(),tipo:'reserva',txt:a.partner+' confirmó tu reserva: '+fd(r.fecha)+' '+r.hora+'.',go:'#reservas',nueva:true});save();chime(1);
+  const old=db.reservas.find(r=>r.act===v&&r.quien===db.me.nombre&&(r.estado==='confirmada'||r.estado==='pendiente'));if(old)old.estado='cancelada';
+  const r={id:'r'+Date.now(),act:v,fecha:s.f,hora:s.h,pers:ui.pers,quien:db.me.nombre,estado:(a.partner!==db.partner||db.pcfg.auto)?'confirmada':'pendiente',qr:'QR-'+Math.random().toString(36).slice(2,6).toUpperCase()};db.reservas.push(r);
+  db.notis.unshift({id:'n'+Date.now(),tipo:'reserva',txt:a.partner+(r.estado==='confirmada'?' confirmó tu reserva: ':' recibió tu pedido: ')+fd(r.fecha)+' '+r.hora+'.',go:'#reservas',nueva:true});save();chime(1);
   openOv('<div class="seal" style="align-self:center;width:80px;height:80px">'+IC.check+'</div><h2 style="font-size:24px;text-align:center">¡Lugar reservado!</h2><p style="text-align:center;margin:0">'+esc(a.t)+' · '+fd(r.fecha)+' '+r.hora+' · '+r.pers+' pers.</p><p class="sub" style="text-align:center;margin:0">Pagás allá '+money(a.precio*r.pers)+'. Mostrá este QR al llegar.</p><div class="qrbox">'+qrSVG(r.qr)+'</div><span class="sub" style="text-align:center">'+r.qr+'</span>'+(old?'<p class="sub" style="text-align:center;margin:0">Tu turno anterior quedó cancelado.</p>':'')+'<a class="btn pri block" style="display:grid;place-items:center;text-decoration:none" href="#reservas" data-act="close">Ver mis reservas</a>'+(a.mision?'<a class="btn block" style="display:grid;place-items:center;text-decoration:none" href="#mision-'+a.mision+'" data-act="close">Ir a la misión</a>':''))},
  verqr:v=>{const r=db.reservas.find(x=>x.id===v),a=A(r.act);openOv('<h2 style="font-size:22px;text-align:center">'+esc(a.t)+'</h2><p class="sub" style="text-align:center;margin:0">'+fd(r.fecha)+' · '+r.hora+' · '+r.pers+' pers.</p><div class="qrbox">'+qrSVG(r.qr)+'</div><span class="sub" style="text-align:center">'+r.qr+' · El aliado lo escanea para marcar tu asistencia</span><button class="btn block" data-act="close">Listo</button>')},
  cancelar:v=>{openOv('<h2 style="font-size:22px">¿Cancelar la reserva?</h2><p class="sub" style="margin:0">No pasa nada. Se libera el lugar para otro misionero.</p><button class="btn pri block" data-act="cancelOk" data-v="'+v+'">Sí, cancelar</button><button class="btn block" data-act="close">Volver</button>')},
@@ -560,6 +600,146 @@ document.addEventListener('change',e=>{
  const fv=e.target.dataset.foto;if(fv&&e.target.files[0]){const [mid,i]=fv.split('|');const url=URL.createObjectURL(e.target.files[0]);db.fotos[mid+i]=url;(db.album[mid]=db.album[mid]||[]).unshift(url);completeStep(M(mid),+i)}
  if(e.target.dataset.storyimg&&e.target.files[0]){ui.draftImg=URL.createObjectURL(e.target.files[0]);renderComunidad()}
 });
+/* ---------- Entrada y roles ---------- */
+const STATE={pendiente:['Por confirmar','t-base','color:var(--gold)'],confirmada:['Confirmada','t-libre',''],asistio:['Asistió','t-aliada',''],cancelada:['Cancelada','t-base','opacity:.7'],novino:['No vino','t-base','opacity:.7']};
+const stTag=e=>'<span class="tag '+STATE[e][1]+'" style="'+STATE[e][2]+'">'+STATE[e][0]+'</span>';
+const PARTNERS=()=>[...new Set(db.acts.map(a=>a.partner))];
+const myActs=()=>db.acts.filter(a=>a.partner===db.partner);
+const myRes=()=>{const ids=myActs().map(a=>a.id);return db.reservas.filter(r=>ids.includes(r.act))};
+function renderEntrar(){
+ $('#s-entrar').innerHTML='<div class="entry"><img src="'+IMG.iguazu+'" alt="Vista aérea de las Cataratas del Iguazú y la selva"><div class="entryin"><span class="sub" style="color:#DDE5DF">Prototipo · datos de ejemplo</span><h1>Misión Cumplida</h1><p style="margin:0;color:#DDE5DF">Llegaste como turista. Te vas como misionero.</p>'+
+ '<div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">'+
+ [['misionero','Entrar como misionero','Juego, misiones, actividades y comunidad','var(--lime)'],['aliado','Entrar como aliado','Reservas, actividades, ventas y mensajes','var(--clay)'],['admin','Entrar como administrador','Llega en la etapa 3','#EEF3EE']].map(([r,t,d,c])=>'<button class="rolecard" data-act="entrar" data-v="'+r+'"><i style="background:'+c+'"></i><span><b>'+t+'</b><small>'+d+'</small></span>'+IC.back.replace('aria-hidden','style="width:18px;height:18px;transform:rotate(180deg)" aria-hidden')+'</button>').join('')+'</div></div></div>';
+}
+function renderAdmin(){
+ $('#s-admin').innerHTML='<div class="head"><h1>Administración</h1><a class="btn sm" style="display:grid;place-items:center;text-decoration:none" href="#entrar">Cambiar rol</a></div><div class="pad" style="display:flex;flex-direction:column;gap:14px">'+
+ '<div class="reward" style="border-style:solid;border-color:var(--line);background:var(--panel)"><div><b>El panel de administración llega en la etapa 3</b><div class="sub">Mientras tanto podés recorrer la app como misionero o como aliado.</div></div></div>'+
+ '<div class="menu">'+[['Partners','Alta, aprobación, contrato, comisión y estado'],['Misiones','Crear, programar por temporada y aprobar las patrocinadas'],['Usuarios','Actividad, moderación y reportes'],['Finanzas','Ventas, comisiones, pagos y reembolsos'],['Métricas','Activos, misiones, conversión a compra'],['Equipo y permisos','Módulos habilitados por persona'],['Comunicación','Promos, avisos y newsletters como borrador']].map(([t,d])=>'<div style="padding:14px 16px;border-bottom:1px solid var(--line)"><b>'+t+'</b><div class="sub">'+d+'</div></div>').join('')+'</div>'+
+ '<a class="btn pri block" style="display:grid;place-items:center;text-decoration:none" href="#mapa">Ver como misionero</a></div>';
+}
+
+/* ---------- Aliado ---------- */
+function phead(t){const pend=myRes().filter(r=>r.estado==='pendiente').length+db.msgs.filter(c=>c.nueva).length;
+ return '<div class="head"><div style="flex:1"><span class="sub" style="display:flex;gap:6px;align-items:center;color:var(--gold)">'+IC.star.replace('aria-hidden','style="width:13px;height:13px" aria-hidden')+esc(db.partner)+' · Socio Fundador</span><h1>'+t+'</h1></div><a class="btn sm vcm" style="display:flex;gap:6px;align-items:center;text-decoration:none" href="#mapa" aria-label="Ver como misionero">'+IC.eye+'<span>Ver como misionero</span></a><a class="ibtn" href="#aliado-reservas" aria-label="Pendientes">'+IC.bell+(pend?'<span class="badge">'+pend+'</span>':'')+'</a></div>'}
+function rRow(r){const a=A(r.act);
+ return '<div class="step" style="margin-bottom:10px"><div style="display:flex;gap:12px;align-items:center"><span class="av" style="width:40px;height:40px;border-radius:20px">'+ini(r.quien)+'</span><div style="flex:1"><b>'+esc(r.quien)+'</b><div class="sub">'+fd(r.fecha)+' · '+r.hora+' · '+r.pers+' pers. · '+esc(a.t)+'</div></div>'+stTag(r.estado)+'</div>'+
+ (r.estado==='pendiente'?'<div style="display:flex;gap:8px"><button class="btn sm pri" data-act="pconf" data-v="'+r.id+'">Confirmar</button><button class="btn sm" data-act="pcanc" data-v="'+r.id+'">Rechazar</button></div>':'')+
+ (r.estado==='confirmada'?'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm pri" data-act="pasis" data-v="'+r.id+'">Marcar asistencia</button><button class="btn sm" data-act="pnov" data-v="'+r.id+'">No vino</button><button class="btn sm" data-act="pcanc" data-v="'+r.id+'">Cancelar</button></div>':'')+'</div>'}
+function renderAliado(sub){
+ const el=$('#s-aliado');const [k,id]=(sub||'mapa').split(/-(.+)/);
+ const hoyK=dk(today);const rs=myRes();
+ if(k==='mapa'){
+  const hoy=rs.filter(r=>r.fecha===hoyK&&(r.estado==='confirmada'||r.estado==='pendiente')).sort((a,b)=>a.hora.localeCompare(b.hora));
+  const av=hoy.map((r,i)=>{const ang=i*2.2+.4;return '<span class="av" style="position:absolute;left:calc(55% + '+Math.round(Math.cos(ang)*90)+'px);top:calc(48% + '+Math.round(Math.sin(ang)*70)+'px);border-color:'+(r.estado==='pendiente'?'var(--gold)':'var(--lime)')+'">'+ini(r.quien)+'</span>'}).join('');
+  el.innerHTML=phead('Hoy')+'<div class="minimap" style="height:300px"><img src="'+IMG.selva+'" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.45)"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%"><path d="M-2 70 C 30 60, 50 80, 102 62" fill="none" stroke="rgba(140,190,210,.45)" style="stroke-width:10px" vector-effect="non-scaling-stroke"/></svg><span class="pin" style="left:55%;top:48%"><i style="background:var(--lime)">'+IC.kayak+'</i><span>Tu base</span></span>'+av+'</div>'+
+  '<div class="pad"><div class="tiles" style="margin-top:14px"><div class="tile"><b>'+hoy.length+'</b><span>reservas hoy</span></div><div class="tile"><b style="color:var(--gold)">'+rs.filter(r=>r.estado==='pendiente').length+'</b><span>por confirmar</span></div><div class="tile"><b style="color:var(--lime)">'+rs.filter(r=>r.estado==='asistio').length+'</b><span>asistieron</span></div></div>'+
+  '<div class="sec"><h2>Llegan hoy</h2><a href="#aliado-reservas">Todas</a></div>'+(hoy.length?hoy.map(rRow).join(''):'<p class="sub">Hoy no tenés reservas. Buen día para revisar tus actividades.</p>')+'<p class="sample">Mapa de ejemplo.</p></div>';
+ }
+ else if(k==='reservas'){
+  const f=ui.pf||'proximas';const lists={hoy:rs.filter(r=>r.fecha===hoyK),proximas:rs.filter(r=>r.fecha>=hoyK&&(r.estado==='confirmada'||r.estado==='pendiente')),pendientes:rs.filter(r=>r.estado==='pendiente'),pasadas:rs.filter(r=>r.fecha<hoyK||r.estado==='asistio'||r.estado==='novino'||r.estado==='cancelada')};
+  const list=lists[f].slice().sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora)*(f==='pasadas'?-1:1));
+  let body='';
+  if(ui.pv==='semana'){const st=new Date(today);st.setDate(st.getDate()-((st.getDay()+6)%7)+(ui.pw||0)*7);
+   body='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><button class="btn sm" data-act="pweek" data-v="-1" aria-label="Semana anterior">‹</button><b>Semana del '+st.getDate()+'/'+(st.getMonth()+1)+'</b><button class="btn sm" data-act="pweek" data-v="1" aria-label="Semana siguiente">›</button></div>'+
+   Array.from({length:7},(_,i)=>{const d=new Date(st);d.setDate(d.getDate()+i);const kk=dk(d);const ev=rs.filter(r=>r.fecha===kk&&r.estado!=='cancelada').sort((a,b)=>a.hora.localeCompare(b.hora));
+    return '<div class="day'+(kk===hoyK?' today':'')+'"><b style="width:64px;flex:none;font-size:13px">'+DIAS[d.getDay()]+' '+d.getDate()+'</b><div style="flex:1;display:flex;flex-direction:column;gap:6px">'+(ev.length?ev.map(r=>'<div class="ev'+(r.estado==='pendiente'?' pend':'')+'"><b>'+r.hora+'</b> · '+esc(r.quien.split(' ')[0])+' ('+r.pers+') · '+esc(A(r.act).t)+'</div>').join(''):'<span class="sub" style="font-size:12px">Libre</span>')+'</div></div>'}).join('');
+  }else body='<div class="chips" style="padding:0 0 12px">'+[['proximas','Próximas'],['hoy','Hoy'],['pendientes','Por confirmar'],['pasadas','Pasadas']].map(([v,l])=>'<button class="chip" data-act="pf" data-v="'+v+'" aria-pressed="'+(f===v)+'">'+l+' ('+lists[v].length+')</button>').join('')+'</div>'+(list.length?list.map(rRow).join(''):'<p class="sub" style="text-align:center;padding:30px">No hay reservas acá.</p>');
+  el.innerHTML=phead('Reservas')+'<div class="seg" role="group" aria-label="Vista"><button data-act="pv" data-v="lista" aria-pressed="'+(ui.pv!=='semana')+'">Lista</button><button data-act="pv" data-v="semana" aria-pressed="'+(ui.pv==='semana')+'">Semana</button></div><div class="pad">'+body+'</div>';
+ }
+ else if(k==='acts'){
+  el.innerHTML=phead('Actividades')+'<div class="pad"><a class="btn pri block" style="display:grid;place-items:center;text-decoration:none;margin-bottom:14px" href="#aliado-act-nueva">Nueva actividad</a>'+
+  myActs().map(a=>'<a class="card" href="#aliado-act-'+a.id+'" style="text-decoration:none'+(a.activa===false?';opacity:.6':'')+'"><img src="'+src(a.img)+'" alt=""><div class="body"><h3>'+esc(a.t)+'</h3><span class="sub">'+money(a.precio)+' misionero · '+a.cupo+' lugares · '+a.horas.join(', ')+'</span><span class="sub">'+(db.visitas[a.id]||0)+' visitas a la ficha'+(a.promo?' · Promo: '+esc(a.promo):'')+'</span></div>'+(a.activa===false?'<span class="tag t-base">Pausada</span>':'<span class="tag t-libre">Activa</span>')+'</a>').join('')+'</div>';
+ }
+ else if(k==='act'){
+  const a=id==='nueva'?{id:'',t:'',desc:'',img:'agua',precio:0,normal:0,cupo:6,horas:['10:00'],dur:'2 h',promo:'',activa:true}:A(id);if(!a)return go('#aliado-acts');
+  const img=ui.pimg||a.img;
+  el.innerHTML='<div class="head"><a class="ibtn" href="#aliado-acts" aria-label="Volver">'+IC.back+'</a><h1 style="flex:1;font-size:24px">'+(a.id?'Editar actividad':'Nueva actividad')+'</h1></div><form class="pad" data-form="pact" data-v="'+a.id+'" style="display:flex;flex-direction:column;gap:14px">'+
+  '<div><b style="font-size:14px">Foto principal</b><div class="pics">'+['agua','selva','tierra','iguazu'].map(k2=>'<button type="button" data-act="pimg" data-v="'+k2+'" aria-pressed="'+(img===k2)+'"><img src="'+IMG[k2]+'" alt="Foto '+k2+'"></button>').join('')+(img.startsWith('blob:')?'<button type="button" aria-pressed="true"><img src="'+img+'" alt="Tu foto"></button>':'')+'<label class="up">'+IC.cam+'<span>Subir</span><input type="file" accept="image/*" data-pimg="1" style="display:none"></label></div></div>'+
+  fld('t','Nombre de la actividad',a.t,'required')+'<div class="f"><label for="pf-desc">Descripción</label><textarea id="pf-desc" name="desc" rows="3" style="border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:12px;font-size:16px">'+esc(a.desc)+'</textarea></div>'+
+  '<div class="two">'+fld('normal','Precio normal ($)',a.normal,'required inputmode="numeric"','number')+fld('precio','Precio misionero ($)',a.precio,'required inputmode="numeric"','number')+'</div>'+
+  '<div class="two">'+fld('cupo','Lugares por turno',a.cupo,'required min="1"','number')+fld('dur','Duración',a.dur)+'</div>'+
+  fld('horas','Horarios (separados por coma)',a.horas.join(', '),'required')+fld('promo','Promo (opcional)',a.promo||'','placeholder="Ej.: 2x1 los martes"')+
+  '<label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" name="activa" '+(a.activa!==false?'checked':'')+' style="width:22px;height:22px;accent-color:#C6F06B">Publicada en la app</label>'+
+  '<button class="btn pri block">Guardar actividad</button>'+(a.id?'<a class="btn block" style="display:grid;place-items:center;text-decoration:none" href="#actividad-'+a.id+'">Ver como misionero</a>':'')+'</form>';
+ }
+ else if(k==='mas'){
+  const nm=db.msgs.filter(c=>c.nueva).length;
+  el.innerHTML=phead('Más')+'<div class="pad" style="display:flex;flex-direction:column;gap:14px"><div class="menu">'+
+  [['#aliado-ventas','Ventas y métricas',''],['#aliado-opiniones','Opiniones',db.opiniones.filter(o=>myActs().some(a=>a.id===o.act)&&!o.resp).length+' sin responder'],['#aliado-patro','Misiones patrocinadas',''],['#aliado-msgs','Mensajes',nm?nm+' nuevos':'']].map(([h,t,d])=>'<a href="'+h+'"><span>'+t+(d?'<div class="sub">'+d+'</div>':'')+'</span>'+IC.back.replace('aria-hidden','style="width:18px;height:18px;transform:rotate(180deg)" aria-hidden')+'</a>').join('')+'</div>'+
+  '<div class="menu"><button data-act="pauto" role="switch" aria-checked="'+db.pcfg.auto+'"><span>Confirmar reservas automáticamente<div class="sub">Si lo apagás, cada reserva espera tu OK.</div></span><b style="color:'+(db.pcfg.auto?'var(--lime)':'var(--soft)')+'">'+(db.pcfg.auto?'Sí':'No')+'</b></button></div>'+
+  '<div class="f"><label for="psel">Panel del aliado (prototipo)</label><select id="psel" data-in2="partner" style="height:50px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:0 12px">'+PARTNERS().map(p=>'<option'+(p===db.partner?' selected':'')+'>'+esc(p)+'</option>').join('')+'</select></div>'+
+  '<a class="btn block" style="display:grid;place-items:center;text-decoration:none" href="#entrar">Cambiar de rol</a></div>';
+ }
+ else if(k==='ventas'){
+  const per=ui.per||7;const from=dk(addD(-per+1));
+  const inP=rs.filter(r=>r.fecha>=from&&r.fecha<=hoyK);
+  const asis=inP.filter(r=>r.estado==='asistio');const pers=asis.reduce((s,r)=>s+r.pers,0);
+  const ingresos=asis.reduce((s,r)=>s+A(r.act).precio*r.pers,0);const vis=myActs().reduce((s,a)=>s+(db.visitas[a.id]||0),0);
+  const ops=db.opiniones.filter(o=>myActs().some(a=>a.id===o.act));const prom=ops.length?(ops.reduce((s,o)=>s+o.est,0)/ops.length).toFixed(1):'—';
+  const days=Array.from({length:7},(_,i)=>{const kk=dk(addD(i-6));return [fd(kk),rs.filter(r=>r.fecha===kk&&r.estado==='asistio').reduce((s,r)=>s+r.pers,0)]});const mx=Math.max(1,...days.map(d=>d[1]));
+  el.innerHTML='<div class="head"><a class="ibtn" href="#aliado-mas" aria-label="Volver">'+IC.back+'</a><h1 style="flex:1;font-size:24px">Ventas y métricas</h1></div><div class="pad">'+
+  '<div class="chips" style="padding:0 0 12px">'+[[7,'7 días'],[30,'30 días']].map(([v,l])=>'<button class="chip" data-act="per" data-v="'+v+'" aria-pressed="'+(per===v)+'">'+l+'</button>').join('')+'</div>'+
+  '<div class="tiles" style="grid-template-columns:1fr 1fr"><div class="tile"><b>'+inP.filter(r=>r.estado!=='cancelada').length+'</b><span>reservas</span></div><div class="tile"><b style="color:var(--lime)">'+pers+'</b><span>personas que vinieron</span></div><div class="tile"><b>'+money(ingresos)+'</b><span>ingresos (cobrados por vos)</span></div><div class="tile"><b>$ 0</b><span>comisión · Socio Fundador hasta '+fd(db.pcfg.fundador)+'</span></div><div class="tile"><b>'+vis+'</b><span>visitas a tus fichas</span></div><div class="tile"><b style="color:var(--gold)">'+prom+'</b><span>'+ops.length+' opiniones</span></div></div>'+
+  '<div class="sec"><h2>Personas por día</h2></div><div class="bars">'+days.map(([l,n])=>'<div class="barr"><span>'+l+'</span><i style="width:'+Math.max(2,n/mx*100)+'%;opacity:'+(n?1:.25)+'"></i><b>'+n+'</b></div>').join('')+'</div>'+
+  '<p class="sample">Después del período fundador, la comisión es de '+money(db.pcfg.comision)+' por persona que llega con QR. Números de ejemplo.</p></div>';
+ }
+ else if(k==='opiniones'){
+  const ops=db.opiniones.filter(o=>myActs().some(a=>a.id===o.act));
+  el.innerHTML='<div class="head"><a class="ibtn" href="#aliado-mas" aria-label="Volver">'+IC.back+'</a><h1 style="flex:1;font-size:24px">Opiniones</h1></div><div class="pad">'+ops.map(o=>'<div class="step" style="margin-bottom:12px"><div style="display:flex;gap:10px;align-items:center"><span class="av">'+ini(o.quien)+'</span><div style="flex:1"><b>'+esc(o.quien)+'</b><div class="sub">'+esc(A(o.act).t)+'</div></div><span style="color:var(--gold);font-weight:700">'+'★'.repeat(o.est)+'</span></div><p style="margin:0">'+esc(o.txt)+'</p>'+
+  (o.resp?'<div class="hint" style="color:var(--ink);background:var(--card)"><b>Tu respuesta:</b> '+esc(o.resp)+'</div>':'<form data-form="resp" data-v="'+o.id+'" style="display:flex;gap:8px"><input name="c" aria-label="Responder" placeholder="Responder…" style="flex:1;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px"><button class="btn sm pri" style="height:44px">Enviar</button></form>')+'</div>').join('')+'</div>';
+ }
+ else if(k==='patro'){
+  const mine=db.patro.filter(p=>p.partner===db.partner);
+  el.innerHTML='<div class="head"><a class="ibtn" href="#aliado-mas" aria-label="Volver">'+IC.back+'</a><h1 style="flex:1;font-size:24px">Misiones patrocinadas</h1></div><div class="pad"><p class="sub" style="margin-top:0">Proponé una misión que termine en tu local. El equipo de Misión Cumplida la revisa y la publica.</p>'+
+  mine.map(p=>'<div class="step" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(p.t)+'</b><span class="tag '+(p.estado==='Publicada'?'t-libre':'t-base')+'" style="color:'+(p.estado==='Publicada'?'':'var(--gold)')+'">'+esc(p.estado)+'</span></div><div class="sub">'+esc(p.obj)+' · +'+p.pts+' pts · '+esc(p.temp)+'</div></div>').join('')+
+  '<form class="compose" data-form="patro"><b>Nueva propuesta</b>'+fld('t','Nombre de la misión','','required')+fld('obj','Objetivo secreto (seguro, menos de 10 min)','','required')+'<div class="two">'+fld('pts','Puntos sugeridos','100','required min="10"','number')+'<div class="f"><label for="pf-temp">Temporada</label><select id="pf-temp" name="temp" style="height:50px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:0 12px"><option>Todo el año</option><option>Verano</option><option>Invierno</option><option>Semana Santa</option></select></div></div><button class="btn pri block">Enviar a revisión</button></form></div>';
+ }
+ else if(k==='msgs'){
+  el.innerHTML='<div class="head"><a class="ibtn" href="#aliado-mas" aria-label="Volver">'+IC.back+'</a><h1 style="flex:1;font-size:24px">Mensajes</h1></div><div class="pad"><div class="menu">'+db.msgs.map(c=>'<a href="#aliado-chat-'+c.id+'"><span style="display:flex;gap:12px;align-items:center"><span class="av" style="width:40px;height:40px;border-radius:20px;'+(c.tipo==='admin'?'background:var(--lime);color:#0B110E':'')+'">'+ini(c.con)+'</span><span><b>'+esc(c.con)+'</b>'+(c.nueva?' <span class="tag t-libre">Nuevo</span>':'')+'<div class="sub">'+esc(c.items[c.items.length-1].txt.slice(0,48))+'…</div></span></span></a>').join('')+'</div></div>';
+ }
+ else if(k==='chat'){
+  const c=db.msgs.find(x=>x.id===id);if(!c)return go('#aliado-msgs');if(c.nueva){c.nueva=false;save()}
+  el.innerHTML='<div class="head"><a class="ibtn" href="#aliado-msgs" aria-label="Volver">'+IC.back+'</a><div style="flex:1"><h1 style="font-size:20px">'+esc(c.con)+'</h1><span class="sub">'+(c.tipo==='admin'?'Aviso del equipo':'Misionero')+'</span></div></div><div class="pad" style="display:flex;flex-direction:column;gap:8px">'+
+  c.items.map(m=>'<div class="msg'+(m.de==='yo'?' mine':'')+'">'+esc(m.txt)+'</div>').join('')+
+  '<form data-form="chat" data-v="'+c.id+'" style="display:flex;gap:8px;margin-top:10px"><input name="c" aria-label="Escribir mensaje" placeholder="Escribí un mensaje" autocomplete="off" style="flex:1;height:48px;border-radius:24px;border:1px solid var(--line);background:var(--panel);padding:0 16px;font-size:16px"><button class="btn pri" style="height:48px">Enviar</button></form></div>';
+ }
+ else go('#aliado-mapa');
+}
+const fld=(n,l,v,extra='',type='text')=>'<div class="f"><label for="pf-'+n+'">'+l+'</label><input id="pf-'+n+'" name="'+n+'" type="'+type+'" value="'+esc(v)+'" '+extra+'></div>';
+function syncMision(r){if(r.quien!==db.me.nombre)return;const a=A(r.act);if(!a.mision)return;const m=M(a.mision);const i=m.pasos.findIndex((s,k)=>s.ck==='qr'&&!stepDone(m,k));if(i>=0){db.progreso[m.id]=db.progreso[m.id]||[];db.progreso[m.id].push(i);db.notis.unshift({id:'n'+Date.now(),tipo:'mision',txt:a.partner+' marcó tu asistencia. Seguí con '+m.t+'.',go:'#mision-'+m.id,nueva:true})}}
+Object.assign(ACT,{
+ entrar:v=>{db.role=v;save();go(v==='aliado'?'#aliado-mapa':v==='admin'?'#admin':'#mapa')},
+ pf:v=>{ui.pf=v;route()},pv:v=>{ui.pv=v;route()},pweek:v=>{ui.pw=(ui.pw||0)+(+v);route()},per:v=>{ui.per=+v;route()},
+ pconf:v=>{const r=db.reservas.find(x=>x.id===v);r.estado='confirmada';if(r.quien===db.me.nombre)db.notis.unshift({id:'n'+Date.now(),tipo:'reserva',txt:A(r.act).partner+' confirmó tu reserva.',go:'#reservas',nueva:true});save();route();toast('Reserva confirmada · le llega el QR')},
+ pcanc:v=>{const r=db.reservas.find(x=>x.id===v);r.estado='cancelada';save();route();toast('Reserva cancelada · se liberó el lugar')},
+ pnov:v=>{db.reservas.find(x=>x.id===v).estado='novino';save();route();toast('Marcado como no vino')},
+ pasis:v=>{const r=db.reservas.find(x=>x.id===v);r.estado='asistio';syncMision(r);save();route();chime(1);toast('Asistencia marcada · '+r.quien.split(' ')[0]+' suma puntos')},
+ pscan:()=>{const hoy=myRes().filter(r=>r.estado==='confirmada');openOv('<h2 style="font-size:22px">Escanear QR del misionero</h2><p class="sub" style="margin:0">En la app real se abre la cámara. Para probar, escribí un código de reserva confirmada.</p><form data-form="pscan" style="display:flex;flex-direction:column;gap:12px"><div class="f"><label for="psc">Código QR</label><input id="psc" name="c" autocomplete="off" style="text-transform:uppercase"></div><button class="btn pri block">Validar</button></form>'+(hoy.length?'<p class="sub" style="margin:0">Códigos para probar: '+hoy.map(r=>'<b>'+r.qr+'</b>').join(' · ')+'</p>':'')+'<button class="btn block" data-act="close">Cancelar</button>')},
+ pimg:v=>{ui.pimg=v;keepForm()},
+ pauto:()=>{db.pcfg.auto=!db.pcfg.auto;save();route()}
+});
+function keepForm(){const f=document.querySelector('form[data-form=pact]');const vals=f?Object.fromEntries(new FormData(f)):null;route();if(vals){const g=document.querySelector('form[data-form=pact]');for(const [k,v] of Object.entries(vals)){const el=g.elements[k];if(el&&el.type!=='checkbox')el.value=v}}}
+document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!['pact','pscan','resp','patro','chat'].includes(k))return;e.preventDefault();e.stopImmediatePropagation();const d=Object.fromEntries(new FormData(f));
+ if(k==='pact'){const n=+d.normal,p=+d.precio;if(p>n){toast('El precio misionero tiene que ser menor o igual al normal');return}
+  const horas=d.horas.split(',').map(s=>s.trim()).filter(Boolean);
+  const o={t:d.t.trim(),desc:d.desc.trim(),normal:n,precio:p,cupo:Math.max(1,+d.cupo||1),dur:d.dur.trim()||'—',horas,promo:d.promo.trim(),activa:!!d.activa,img:ui.pimg||null};
+  let a=f.dataset.v?A(f.dataset.v):null;if(a){if(!o.img)delete o.img;Object.assign(a,o)}else{a=Object.assign({id:'a'+Date.now(),partner:db.partner,zona:(myActs()[0]||{}).zona||'Misiones',rating:0,ops:0},o,{img:o.img||'agua'});db.acts.push(a)}
+  ui.pimg=null;save();go('#aliado-acts');toast('Actividad guardada · ya se ve en la app')}
+ if(k==='pscan'){const r=myRes().find(x=>x.qr===(d.c||'').trim().toUpperCase());if(!r||r.estado!=='confirmada'){toast('Ese código no tiene una reserva confirmada');return}r.estado='asistio';syncMision(r);save();closeOv();route();chime(3);toast('¡Listo! '+r.quien.split(' ')[0]+' asistió')}
+ if(k==='resp'){if(!d.c.trim())return;db.opiniones.find(o=>o.id===f.dataset.v).resp=d.c.trim();save();route();toast('Respuesta publicada')}
+ if(k==='patro'){db.patro.unshift({id:'p'+Date.now(),partner:db.partner,t:d.t.trim(),obj:d.obj.trim(),pts:+d.pts||100,temp:d.temp,estado:'En revisión'});save();route();toast('Propuesta enviada al equipo')}
+ if(k==='chat'){if(!d.c.trim())return;db.msgs.find(c=>c.id===f.dataset.v).items.push({de:'yo',txt:d.c.trim()});save();route();const i=document.querySelector('form[data-form=chat] input');if(i)i.focus()}
+},true);
+document.addEventListener('change',e=>{if(e.target.dataset.pimg&&e.target.files[0]){ui.pimg=URL.createObjectURL(e.target.files[0]);keepForm()}if(e.target.dataset.in2==='partner'){db.partner=e.target.value;save();route()}});
+function renderNav(r){
+ const n=$('#nav');const cur=location.hash.slice(1)||'mapa';
+ const L=(h,t,ic)=>'<a href="#'+h+'" data-tab="'+h+'">'+ic+t+'</a>';
+ const NI={mapa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',mis:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',act:IC.kayak,yo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',qr:IC.qr,cal:IC.cal,mas:I('<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'),scan:I('<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M4 12h16"/>')};
+ if(r==='misionero')n.innerHTML=L('mapa','Mapa',NI.mapa)+L('misiones','Misiones',NI.mis)+'<button class="qr" data-act="qr" aria-label="Mi QR y check-in">'+NI.qr+'</button>'+L('actividades','Actividades',NI.act)+L('yo','Yo',NI.yo);
+ else if(r==='aliado')n.innerHTML=L('aliado-mapa','Hoy',NI.mapa)+L('aliado-reservas','Reservas',NI.cal)+'<button class="qr" data-act="pscan" aria-label="Escanear QR del misionero">'+NI.scan+'</button>'+L('aliado-acts','Actividades',NI.act)+L('aliado-mas','Más',NI.mas);
+ n.style.display=(r==='misionero'||r==='aliado')?'':'none';
+}
+
 route();
 }
 </script>
