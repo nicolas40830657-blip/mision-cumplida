@@ -6,6 +6,7 @@
 <title>Misión Cumplida · App</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <style>
 /* VOICE: compañero de aventura misionero, cálido y de juego.
    IDEA: un mapa de exploración nocturno con tarjetas de vidrio, como una bitácora de misiones.
@@ -57,6 +58,7 @@ nav.bar .qr svg{width:26px;height:26px}
 </style>
 
 <div class="app" id="app">
+<div id="gmap" role="region" aria-label="Mapa de Misiones"></div>
 
 <style>
 #s-mapa{padding:0;overflow:hidden}
@@ -98,11 +100,10 @@ nav.bar .qr svg{width:26px;height:26px}
 .prog i{display:block;height:100%;border-radius:4px;background:var(--lime);transition:width .6s}
 .news{display:flex;gap:10px;align-items:center;padding:8px 0}
 </style>
-<section class="screen on" id="s-mapa" aria-label="Mapa">
-<div class="map" id="map"></div>
-<div class="maptop"><a class="lvl" href="#yo" id="lvlChip"></a><button class="ibtn" data-act="bell" aria-label="Notificaciones" id="bell1"></button></div>
+<section class="screen on mapmode" id="s-mapa" aria-label="Mapa">
+<div class="maptop"><a class="lvl" href="#yo" id="lvlChip"></a><span style="display:flex;gap:8px"><button class="ibtn" data-act="flyme" aria-label="Ir a mi ubicación"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button class="ibtn" data-act="bell" aria-label="Notificaciones" id="bell1"></button></span></div>
 <div id="peek"></div>
-<div class="sheet" id="sheet"><button class="handle" data-act="sheet" aria-label="Ver más" aria-expanded="false"><span></span></button><div class="sheetin" id="sheetIn"></div></div>
+<div class="sheet" id="sheet" data-peek="252"><button class="handle" aria-label="Deslizá para ver más" aria-expanded="false"><span></span></button><div class="sheetin" id="sheetIn"></div></div>
 </section>
 
 <style>
@@ -120,6 +121,27 @@ nav.bar .qr svg{width:26px;height:26px}
 .big .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
 .price{display:flex;gap:8px;align-items:baseline}.price b{font:600 20px 'Space Grotesk',sans-serif}.price s{color:#8F9C93;font-size:13px}
 .cupo{font-size:12px;color:var(--gold)}
+</style>
+<style>
+#gmap{position:absolute;inset:0;display:none;z-index:0;background:#0B110E}
+#gmap .map{position:absolute;inset:0}
+.screen.mapmode{pointer-events:none;background:transparent;overflow:hidden;padding:0}
+.screen.mapmode>*{pointer-events:auto}
+.ovtop{position:absolute;top:0;left:0;right:0;z-index:6}.ovtop .head{background:linear-gradient(rgba(11,17,14,.92),rgba(11,17,14,0))}
+.handle{touch-action:none;padding:12px 0 8px;width:100%}
+.gpin{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:0;cursor:pointer;color:var(--ink)}
+.gpin i{width:38px;height:38px;border-radius:19px;display:grid;place-items:center;color:#0B110E;border:3px solid #0B110E;font-style:normal;animation:gpop .5s cubic-bezier(.2,1.4,.4,1) both;transition:box-shadow .2s}
+.gpin.sm i{width:28px;height:28px}.gpin i svg{width:17px;height:17px}.gpin.sm i svg{width:13px;height:13px}
+.gpin span{padding:3px 9px;border-radius:9px;background:rgba(11,17,14,.85);border:1px solid var(--line);font-size:11px;white-space:nowrap}
+.gpin.done i{opacity:.5}.gpin.sel i{box-shadow:0 0 0 8px rgba(198,240,107,.32)}
+@keyframes gpop{from{transform:scale(.2);opacity:0}}
+.town{font-size:11px;font-weight:600;color:#DDE5DF;text-shadow:0 1px 3px #000,0 0 8px #000;pointer-events:none;letter-spacing:.2px}
+.gme{width:18px;height:18px;border-radius:9px;background:var(--lime);border:3px solid #0B110E;box-shadow:0 0 0 12px rgba(198,240,107,.16);position:relative}
+.gme::after{content:'';position:absolute;inset:-14px;border-radius:50%;border:2px solid rgba(198,240,107,.5);animation:ping 2.4s infinite}
+.gav{display:flex}.gav .av+.av{margin-left:-9px}
+.maplibregl-ctrl-top-right{top:66px}
+.maplibregl-ctrl-attrib{background:rgba(11,17,14,.7)!important;color:var(--soft);font-size:10px}.maplibregl-ctrl-attrib a{color:var(--soft)}
+.maplibregl-ctrl-attrib-button{filter:invert(1)}
 </style>
 <section class="screen" id="s-misiones" aria-label="Misiones"></section>
 <section class="screen" id="s-actividades" aria-label="Actividades"></section>
@@ -271,6 +293,7 @@ nav.bar a.qr{text-decoration:none}nav.bar a.qr svg{width:26px;height:26px}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -390,8 +413,7 @@ function mapHTML(small){
  return h;
 }
 function renderMapa(){
- $('#map').innerHTML=mapHTML(false);
- const p=db.me.puntos,i=nivelIdx(p);
+  const p=db.me.puntos,i=nivelIdx(p);
  $('#lvlChip').innerHTML='<span class="av">'+ini(db.me.nombre)+'</span><span><b>'+NIV[i][1]+'</b><small>'+p+' pts · racha '+db.me.racha+' días</small></span>';
  if(ui.pin){const m=M(ui.pin);$('#peek').innerHTML='<div class="peek"><img src="'+src(m.img)+'" alt=""><div style="flex:1"><b>'+esc(m.t)+'</b><div class="sub">'+esc(m.zona)+' · '+m.dist+' · '+m.hoy+' misioneros hoy</div></div><a class="btn sm pri" style="display:grid;place-items:center;text-decoration:none" href="#mision-'+m.id+'">Ver</a></div>'}else $('#peek').innerHTML='';
  const md=db.misiones.filter(visM).find(m=>!isDone(m))||db.misiones[0];
@@ -554,6 +576,10 @@ function route(){
  document.querySelectorAll('nav.bar a').forEach(a=>{if(a.dataset.tab===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(scr==='actividad'&&id&&ui.lastVis!==h){db.visitas[id]=(db.visitas[id]||0)+1;ui.lastVis=h;save()}
  ({mapa:renderMapa,misiones:renderMisiones,actividades:renderActividades,yo:renderYo,mision:()=>renderMision(id),actividad:()=>renderActividad(id),reservas:renderReservas,perfil:renderPerfil,comunidad:renderComunidad,entrar:renderEntrar,aliado:()=>renderAliado(id),admin:()=>renderAdmin(id)})[scr]();
+ const mapR=scr==='mapa'?'misionero':(scr==='aliado'&&(!id||id==='mapa'))?'aliado':(scr==='admin'&&(!id||id==='inicio'))?'admin':null;
+ $('#s-aliado').classList.toggle('mapmode',mapR==='aliado');$('#s-admin').classList.toggle('mapmode',mapR==='admin');
+ if(mapR)showMap(mapR);else hideMap();
+ if(mapR==='misionero')placePeek();
  if(r==='misionero')renderBell();
 }
 let lastHash=location.hash;
@@ -639,10 +665,9 @@ function renderAliado(sub){
  const hoyK=dk(today);const rs=myRes();
  if(k==='mapa'){
   const hoy=rs.filter(r=>r.fecha===hoyK&&(r.estado==='confirmada'||r.estado==='pendiente')).sort((a,b)=>a.hora.localeCompare(b.hora));
-  const av=hoy.map((r,i)=>{const ang=i*2.2+.4;return '<span class="av" style="position:absolute;left:calc(55% + '+Math.round(Math.cos(ang)*90)+'px);top:calc(48% + '+Math.round(Math.sin(ang)*70)+'px);border-color:'+(r.estado==='pendiente'?'var(--gold)':'var(--lime)')+'">'+ini(r.quien)+'</span>'}).join('');
-  el.innerHTML=phead('Hoy')+'<div class="minimap" style="height:300px"><img src="'+IMG.selva+'" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.45)"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%"><path d="M-2 70 C 30 60, 50 80, 102 62" fill="none" stroke="rgba(140,190,210,.45)" style="stroke-width:10px" vector-effect="non-scaling-stroke"/></svg><span class="pin" style="left:55%;top:48%"><i style="background:var(--lime)">'+IC.kayak+'</i><span>Tu base</span></span>'+av+'</div>'+
-  '<div class="pad"><div class="tiles" style="margin-top:14px"><div class="tile"><b>'+hoy.length+'</b><span>reservas hoy</span></div><div class="tile"><b style="color:var(--gold)">'+rs.filter(r=>r.estado==='pendiente').length+'</b><span>por confirmar</span></div><div class="tile"><b style="color:var(--lime)">'+rs.filter(r=>r.estado==='asistio').length+'</b><span>asistieron</span></div></div>'+
-  '<div class="sec"><h2>Llegan hoy</h2><a href="#aliado-reservas">Todas</a></div>'+(hoy.length?hoy.map(rRow).join(''):'<p class="sub">Hoy no tenés reservas. Buen día para revisar tus actividades.</p>')+'<p class="sample">Mapa de ejemplo.</p></div>';
+  el.innerHTML='<div class="ovtop">'+phead('Hoy')+'</div><div class="sheet" data-peek="236" style="height:236px"><button class="handle" aria-label="Deslizá para ver más" aria-expanded="false"><span></span></button><div class="sheetin">'+
+  '<div class="tiles"><div class="tile"><b>'+hoy.length+'</b><span>reservas hoy</span></div><div class="tile"><b style="color:var(--gold)">'+rs.filter(r=>r.estado==='pendiente').length+'</b><span>por confirmar</span></div><div class="tile"><b style="color:var(--lime)">'+rs.filter(r=>r.estado==='asistio').length+'</b><span>asistieron</span></div></div>'+
+  '<div class="sec"><h2>Llegan hoy</h2><a href="#aliado-reservas">Todas</a></div>'+(hoy.length?hoy.map(rRow).join(''):'<p class="sub">Hoy no tenés reservas.</p>')+'<p class="sample">Ubicaciones de ejemplo.</p></div></div>';
  }
  else if(k==='reservas'){
   const f=ui.pf||'proximas';const lists={hoy:rs.filter(r=>r.fecha===hoyK),proximas:rs.filter(r=>r.fecha>=hoyK&&(r.estado==='confirmada'||r.estado==='pendiente')),pendientes:rs.filter(r=>r.estado==='pendiente'),pasadas:rs.filter(r=>r.fecha<hoyK||r.estado==='asistio'||r.estado==='novino'||r.estado==='cancelada')};
@@ -774,10 +799,10 @@ function renderAdmin(id){
   if(can('usuarios'))rep.forEach(r=>q.push(['Reporte de contenido',r.motivo,'#admin-mod']));
   if(can('comunicacion')&&mem().rol==='Director')bor.forEach(c=>q.push(['Borrador para aprobar',c.tipo+' · '+c.titulo,'#admin-comunicacion']));
   const tot=db.socios.reduce((s,x)=>{const t=socStats(x.nombre);return {p:s.p+t.pers,c:s.c+t.com}},{p:0,c:0});
-  el.innerHTML=ahead('Inicio')+'<div class="minimap" style="height:280px">'+mapHTML(true)+'</div><div class="pad">'+
-  '<div class="tiles" style="margin-top:14px"><div class="tile"><b>'+db.usuarios.length+'</b><span>misioneros</span></div><div class="tile"><b style="color:var(--lime)">'+db.socios.filter(s=>['fundador','activo'].includes(s.estado)).length+'</b><span>partners activos</span></div><div class="tile"><b>'+db.misiones.filter(visM).length+'</b><span>misiones activas</span></div></div>'+
+  el.innerHTML='<div class="ovtop">'+ahead('Inicio')+'</div><div class="sheet" data-peek="236" style="height:236px"><button class="handle" aria-label="Deslizá para ver más" aria-expanded="false"><span></span></button><div class="sheetin">'+
+  '<div class="tiles"><div class="tile"><b>'+db.usuarios.length+'</b><span>misioneros</span></div><div class="tile"><b style="color:var(--lime)">'+db.socios.filter(s=>['fundador','activo'].includes(s.estado)).length+'</b><span>partners activos</span></div><div class="tile"><b>'+db.misiones.filter(visM).length+'</b><span>misiones activas</span></div></div>'+
   (can('finanzas')?'<div class="tiles" style="margin-top:8px;grid-template-columns:1fr 1fr"><div class="tile"><b>'+tot.p+'</b><span>personas llevadas a partners</span></div><div class="tile"><b>'+money(tot.c)+'</b><span>comisión a cobrar</span></div></div>':'')+
-  '<div class="sec"><h2>Para revisar</h2><span class="sub">'+q.length+'</span></div>'+(q.length?'<div class="menu">'+q.map(([t,d,h])=>'<a href="'+h+'"><span><b style="font-size:14px">'+esc(t)+'</b><div class="sub">'+esc(d)+'</div></span>'+IC.back.replace('aria-hidden','style="width:18px;height:18px;transform:rotate(180deg)" aria-hidden')+'</a>').join('')+'</div>':'<p class="sub">Todo al día. Nada pendiente.</p>')+'<p class="sample">Datos de ejemplo.</p></div>';
+  '<div class="sec"><h2>Para revisar</h2><span class="sub">'+q.length+'</span></div>'+(q.length?'<div class="menu">'+q.map(([t,d,h])=>'<a href="'+h+'"><span><b style="font-size:14px">'+esc(t)+'</b><div class="sub">'+esc(d)+'</div></span>'+IC.back.replace('aria-hidden','style="width:18px;height:18px;transform:rotate(180deg)" aria-hidden')+'</a>').join('')+'</div>':'<p class="sub">Todo al día.</p>')+'<p class="sample">Datos y ubicaciones de ejemplo.</p></div></div>';
  }
  else if(k==='partners'){
   const f=ui.af||'todos';const list=db.socios.filter(s=>f==='todos'||s.estado===f);
@@ -895,6 +920,88 @@ document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!['s
 },true);
 document.addEventListener('change',e=>{if(e.target.dataset.in2==='adm'){db.adm=e.target.value;save();route();toast('Ahora sos '+mem().nombre)}});
 document.addEventListener('input',e=>{if(e.target.dataset.in3==='uq'){ui.uq=e.target.value;const pos=e.target.selectionStart;route();const s=document.querySelector('[data-in3=uq]');if(s){s.focus();s.setSelectionRange(pos,pos)}}});
+
+/* ---------- Mapa real (MapLibre) ---------- */
+const ZC={'Oberá':[-55.12,-27.487],'Posadas':[-55.896,-27.367],'El Soberbio':[-54.199,-27.297],'Puerto Iguazú':[-54.575,-25.6],'Aristóbulo del Valle':[-54.896,-27.093],'San Ignacio':[-55.53,-27.26],'Cerca tuyo':[-55.09,-27.44],'Misiones':[-54.9,-26.9]};
+const MC={m1:[-55.12,-27.487],m2:[-55.896,-27.367],m3:[-55.872,-27.352],m4:[-54.199,-27.297],m5:[-54.5906,-25.5906],m6:[-55.05,-27.425]};
+const ME=[-55.085,-27.455];
+const coordM=m=>m.c||(m.c=MC[m.id]||[ -55.45+Math.random()*1.2,-27.35+Math.random()*0.9]);
+const zc=z=>ZC[z]||ZC['Misiones'];
+const PROVC=[[-55.95,-27.40],[-55.53,-27.20],[-55.30,-27.00],[-55.02,-26.80],[-54.80,-26.62],[-54.64,-26.40],[-54.62,-26.00],[-54.59,-25.60],[-54.30,-25.59],[-54.04,-25.65],[-53.86,-25.95],[-53.65,-26.25],[-53.72,-26.70],[-53.84,-27.13],[-54.20,-27.33],[-54.60,-27.55],[-55.05,-27.80],[-55.52,-28.00],[-55.75,-28.15],[-56.05,-27.55],[-55.95,-27.40]];
+const PROV={type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[PROVC]}};
+const RIV={type:'FeatureCollection',features:[
+ {type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[[-56.45,-27.47],[-55.95,-27.40],[-55.53,-27.20],[-55.30,-27.00],[-55.02,-26.80],[-54.80,-26.62],[-54.64,-26.40],[-54.62,-26.00],[-54.59,-25.60],[-54.30,-25.59],[-54.04,-25.65]]}},
+ {type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[[-53.65,-26.25],[-53.72,-26.70],[-53.84,-27.13],[-54.20,-27.33],[-54.60,-27.55],[-55.05,-27.80],[-55.52,-28.00],[-55.75,-28.15],[-56.05,-28.60]]}}]};
+const PROV_BOUNDS=[[-56.1,-28.25],[-53.55,-25.45]];
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let GM=null,GMK=[],camRole=null,gFallback=false;
+function gmapEnsure(){
+ if(GM||!window.maplibregl)return GM;
+ try{
+  GM=new maplibregl.Map({container:'gmap',attributionControl:false,bounds:PROV_BOUNDS,fitBoundsOptions:{padding:30},pitch:30,
+   style:{version:8,sources:{prov:{type:'geojson',data:PROV},riv:{type:'geojson',data:RIV},
+    sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:18,attribution:'Imágenes © Esri, Maxar, Earthstar Geographics'}},
+    layers:[{id:'bg',type:'background',paint:{'background-color':'#0B110E'}},
+     {id:'prov',type:'fill',source:'prov',paint:{'fill-color':'#173a26'}},
+     {id:'riv',type:'line',source:'riv',paint:{'line-color':'#6FA8BF','line-width':['interpolate',['linear'],['zoom'],6,3,12,9],'line-opacity':.8}},
+     {id:'sat',type:'raster',source:'sat',paint:{'raster-brightness-max':.68,'raster-saturation':-.15,'raster-contrast':.08}},
+     {id:'provline',type:'line',source:'prov',paint:{'line-color':'#C6F06B','line-opacity':.35,'line-width':1.5,'line-dasharray':[2,2]}}]}});
+  GM.addControl(new maplibregl.AttributionControl({compact:true}),'top-right');
+  GM.on('error',()=>{});
+ }catch(e){GM=null}
+ return GM;
+}
+const gIcon=k=>IC[k]||IC.pin;
+function gPin(c,html,lbl,anchor){const el=document.createElement('div');el.innerHTML=html;const n=el.firstElementChild;return new maplibregl.Marker({element:n,anchor:anchor||'bottom'}).setLngLat(c).addTo(GM)}
+function setMarkers(role){
+ GMK.forEach(m=>m.remove());GMK=[];
+ const towns=['Posadas','Oberá','El Soberbio','Puerto Iguazú','San Ignacio','Aristóbulo del Valle'];
+ towns.forEach(t=>GMK.push(gPin(zc(t),'<span class="town">'+esc(t)+'</span>','', 'top')));
+ if(role==='misionero'){
+  db.misiones.filter(visM).forEach((m,i)=>GMK.push(gPin(coordM(m),'<button class="gpin'+(isDone(m)?' done':'')+(ui.pin===m.id?' sel':'')+'" data-act="pin" data-v="'+m.id+'" aria-label="'+esc(m.t)+'"><i style="background:'+pinColor(m.tipo)+'">'+gIcon(m.icon)+'</i><span>'+esc(m.t)+'</span></button>')));
+  GMK.push(gPin([-55.105,-27.475],'<div class="gav" aria-label="3 misioneros en Remo Silencioso"><span class="av">SB</span><span class="av" style="background:#4A3A2F">TK</span><span class="av" style="background:#33424A">+1</span></div>','','center'));
+  GMK.push(gPin(ME,'<div class="gme" aria-label="Vos estás acá"></div>','','center'));
+ }else if(role==='aliado'){
+  const a=myActs()[0];const base=a&&a.mision?coordM(M(a.mision)):zc(a?a.zona:'Misiones');
+  GMK.push(gPin(base,'<div class="gpin sel"><i style="background:var(--lime)">'+IC.kayak+'</i><span>Tu base</span></div>'));
+  myRes().filter(r=>r.fecha===dk(today)&&(r.estado==='confirmada'||r.estado==='pendiente')).forEach((r,i)=>{const ang=i*2.3+.5;GMK.push(gPin([base[0]+Math.cos(ang)*.035,base[1]+Math.sin(ang)*.028],'<span class="av" style="border-color:'+(r.estado==='pendiente'?'var(--gold)':'var(--lime)')+'" title="'+esc(r.quien)+'">'+ini(r.quien)+'</span>','','center'))});
+  return base;
+ }else if(role==='admin'){
+  db.misiones.forEach((m,i)=>GMK.push(gPin(coordM(m),'<button class="gpin sm'+(visM(m)?'':' done')+'" data-act="apin" data-v="mision-'+m.id+'" aria-label="'+esc(m.t)+'"><i style="background:'+pinColor(m.tipo)+'">'+gIcon(m.icon)+'</i></button>')));
+  db.socios.forEach((s,i)=>{const c=zc(s.zona);GMK.push(gPin([c[0]+.04+(i%3)*.03,c[1]-.03],'<button class="gpin sm" data-act="apin" data-v="partner-'+s.id+'" aria-label="'+esc(s.nombre)+'"><i style="background:'+(s.estado==='pendiente'?'var(--gold)':'#EEF3EE')+'">'+I('<path d="M4 20v-9l8-6 8 6v9z"/>')+'</i></button>'))});
+ }
+}
+function showMap(role){
+ const g=$('#gmap');g.style.display='block';
+ if(!gmapEnsure()){if(!gFallback||role!==gFallback){g.innerHTML=role==='misionero'?'<div class="map">'+mapHTML(false)+'</div>':'<div class="map"><img src="'+IMG.selva+'" alt=""></div>';gFallback=role}return}
+ GM.resize();const base=setMarkers(role);
+ if(camRole!==role){camRole=role;const d=RM()?0:2200;
+  if(role==='misionero'){GM.fitBounds(PROV_BOUNDS,{padding:{top:70,bottom:300,left:20,right:20},duration:0,pitch:30});setTimeout(()=>{if(camRole==='misionero'&&!ui.pin)GM.flyTo({center:[ME[0],ME[1]+.25],zoom:8.6,pitch:45,duration:d,essential:true})},500)}
+  else if(role==='aliado')GM.flyTo({center:base,zoom:11.5,pitch:50,offset:[0,-160],duration:d,essential:true});
+  else GM.fitBounds(PROV_BOUNDS,{padding:{top:90,bottom:300,left:20,right:20},duration:d,pitch:20});
+ }
+}
+const hideMap=()=>{$('#gmap').style.display='none'};
+function placePeek(){const s=$('#sheet'),p=$('#peek .peek');if(s&&p){const h=s.getBoundingClientRect().height;p.style.bottom=(h+94)+'px';p.style.display=h>$('#app').clientHeight*.55?'none':''}}
+
+/* hoja deslizable */
+let drag=null;
+const stops=sh=>{const H=$('#app').clientHeight;return [sh.dataset.peek?+sh.dataset.peek:200,Math.round(H*.5),H-150]};
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('.sheet .handle');if(!h)return;e.preventDefault();const sh=h.closest('.sheet');drag={sh,y:e.clientY,h:sh.getBoundingClientRect().height,moved:false,t:Date.now()};sh.style.transition='none';try{h.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener('pointermove',e=>{if(!drag)return;const dy=drag.y-e.clientY;if(Math.abs(dy)>4)drag.moved=true;const st=stops(drag.sh);drag.sh.style.height=Math.max(st[0]-40,Math.min(st[2],drag.h+dy))+'px';if(drag.sh.id==='sheet')placePeek()});
+const endDrag=e=>{if(!drag)return;const sh=drag.sh,st=stops(sh);sh.style.transition='';let h=sh.getBoundingClientRect().height;
+ if(!drag.moved){const i=st.findIndex(x=>Math.abs(x-h)<30);h=st[(i+1)%3]}
+ else{const v=(drag.y-e.clientY)/Math.max(1,Date.now()-drag.t);if(Math.abs(v)>.6)h=v>0?st.find(x=>x>drag.h+10)||st[2]:[...st].reverse().find(x=>x<drag.h-10)||st[0];else h=st.reduce((a,b)=>Math.abs(b-h)<Math.abs(a-h)?b:a)}
+ sh.style.height=h+'px';const hb=sh.querySelector('.handle');if(hb)hb.setAttribute('aria-expanded',h>st[0]+20);drag=null;if(sh.id==='sheet')setTimeout(placePeek,360)};
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+document.addEventListener('keydown',e=>{const h=e.target.closest&&e.target.closest('.sheet .handle');if(!h||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();const sh=h.closest('.sheet'),st=stops(sh),cur=sh.getBoundingClientRect().height;const i=st.findIndex(x=>Math.abs(x-cur)<30);sh.style.height=st[(i+1)%3]+'px'});
+
+Object.assign(ACT,{
+ pin:v=>{ui.pin=ui.pin===v?null:v;renderMapa();if(GM&&ui.pin){GM.flyTo({center:coordM(M(v)),zoom:12.5,pitch:55,offset:[0,-150],duration:RM()?0:1800,essential:true});setMarkers('misionero')}else if(GM)setMarkers('misionero')},
+ apin:v=>go('#admin-'+v),
+ mview:v=>{if(v==='mapa'){go('#mapa');return}ui.mview=v;renderMisiones()},
+ flyme:()=>{if(GM)GM.flyTo({center:ME,zoom:12,pitch:50,offset:[0,-140],duration:RM()?0:1600,essential:true});toast('Estás cerca de Oberá (ubicación de ejemplo)')}
+});
 
 route();
 }
