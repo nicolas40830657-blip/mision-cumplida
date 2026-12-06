@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misión Cumplida · Demo de mapa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0B110E;--glass:rgba(16,23,19,.82);--line:rgba(255,255,255,.12);--ink:#EEF3EE;--soft:#B4C0B7;--lime:#C6F06B;--clay:#E07A4F}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+#map{position:absolute;inset:0}
+.top{position:absolute;top:12px;left:12px;right:12px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.brand{padding:8px 14px;border-radius:22px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);font-family:'Space Grotesk',sans-serif;font-weight:700}
+.brand small{display:block;font:500 11px Inter,sans-serif;color:var(--soft)}
+.seg{display:flex;padding:4px;border-radius:22px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px)}
+.seg button{height:36px;padding:0 14px;border:0;border-radius:18px;background:none;color:var(--soft);font:inherit;font-size:13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--lime);color:#0B110E;font-weight:600}
+.pin{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;border:0;background:none;padding:0}
+.pin i{width:34px;height:34px;border-radius:17px;border:3px solid #0B110E;display:grid;place-items:center;box-shadow:0 0 0 6px rgba(198,240,107,.18)}
+.pin i svg{width:16px;height:16px;color:#0B110E}
+.pin span{padding:3px 9px;border-radius:9px;background:rgba(11,17,14,.85);border:1px solid var(--line);color:var(--ink);font:500 11px Inter,sans-serif;white-space:nowrap}
+.sheet{position:absolute;left:10px;right:10px;bottom:12px;z-index:5;max-width:460px;margin:0 auto;border-radius:24px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px);padding:12px 14px}
+.sheet h2{margin:0 0 8px;font:600 17px 'Space Grotesk',sans-serif}
+.list{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.list button{flex:none;height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.list i{width:9px;height:9px;border-radius:5px;display:inline-block}
+.note{margin:8px 0 0;font-size:12px;color:var(--soft)}
+.tok{display:none;gap:8px;margin-top:8px}.tok.on{display:flex}
+.tok input{flex:1;height:40px;border-radius:20px;border:1px solid var(--line);background:#0B110E;color:var(--ink);padding:0 14px;font:inherit;font-size:14px}
+.tok button{height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--lime);color:#0B110E;font-weight:600;cursor:pointer}
+.maplibregl-popup-content{background:rgba(16,23,19,.95);color:var(--ink);border-radius:18px;padding:12px 14px;border:1px solid var(--line);font-family:Inter,sans-serif;min-width:210px}
+.maplibregl-popup-tip{border-top-color:rgba(16,23,19,.95)!important;border-bottom-color:rgba(16,23,19,.95)!important}
+.maplibregl-popup-close-button{color:var(--soft);font-size:18px;padding:4px 8px}
+.pop b{font:600 16px 'Space Grotesk',sans-serif;display:block}
+.pop .t{display:inline-block;margin:4px 0;padding:2px 8px;border-radius:9px;font-size:11px;font-weight:600}
+.pop a{display:inline-block;margin-top:8px;padding:8px 14px;border-radius:16px;background:var(--lime);color:#0B110E;text-decoration:none;font-weight:600;font-size:13px}
+.maplibregl-ctrl-group{background:var(--glass)!important;border:1px solid var(--line)}
+.maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1)}
+.maplibregl-ctrl-attrib{background:rgba(11,17,14,.7)!important;color:var(--soft)}.maplibregl-ctrl-attrib a{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="map" role="region" aria-label="Mapa de misiones en Misiones"></div>
+<div class="top">
+ <div class="brand">Misión Cumplida<small>Demo de mapa real · MapLibre</small></div>
+ <div class="seg" role="group" aria-label="Estilo del mapa">
+  <button data-s="esri" aria-pressed="true">Satelital</button>
+  <button data-s="mapbox" aria-pressed="false">Mapbox</button>
+ </div>
+</div>
+<div class="sheet">
+ <h2>Misiones en la provincia</h2>
+ <div class="list" id="list"></div>
+ <div class="tok" id="tok"><input id="tokin" placeholder="Pegá tu token público de Mapbox (pk.…)" aria-label="Token de Mapbox" autocomplete="off"><button id="tokok">Usar</button></div>
+ <p class="note" id="note">Tocá una misión para volar hasta ahí. Las ubicaciones son aproximadas, de ejemplo.</p>
+</div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+{
+const MIS=[
+ {id:'m5',t:'Tres Países, Un Misionero',tipo:'libre',pts:50,z:'Puerto Iguazú',c:[-54.5906,-25.5906]},
+ {id:'',t:'Saltos del Moconá',tipo:'libre',pts:120,z:'El Soberbio',c:[-53.902,-27.155]},
+ {id:'m4',t:'Bautismo de Selva',tipo:'aliada',pts:200,z:'El Soberbio',c:[-54.199,-27.297]},
+ {id:'m6',t:'Rastro Colorado',tipo:'libre',pts:30,z:'Aristóbulo del Valle',c:[-54.896,-27.093]},
+ {id:'m1',t:'Remo Silencioso',tipo:'aliada',pts:150,z:'Oberá',c:[-55.12,-27.487]},
+ {id:'',t:'Raíces Jesuitas',tipo:'libre',pts:80,z:'San Ignacio',c:[-55.5326,-27.2557]},
+ {id:'m2',t:'Operación Chipá',tipo:'base',pts:60,z:'Posadas',c:[-55.896,-27.367]},
+ {id:'m3',t:'Operación Atardecer',tipo:'libre',pts:50,z:'Posadas',c:[-55.875,-27.355]}
+];
+const COL={libre:'#C6F06B',aliada:'#E07A4F',base:'#EEF3EE'};
+const LBL={libre:'Libre · gratis',aliada:'Aliada',base:'Comercio aliado'};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+let token='';try{token=localStorage.getItem('mc-mapbox-token')||''}catch(e){}
+
+const styleFor=s=>{
+ const raster=(tiles,attr)=>({type:'raster',tiles,tileSize:256,attribution:attr,maxzoom:19});
+ const src=s==='mapbox'&&token
+  ?{sat:raster(['https://api.mapbox.com/v4/mapbox.satellite/{z}/{x}/{y}@2x.jpg90?access_token='+encodeURIComponent(token)],'© Mapbox © Maxar © OpenStreetMap')}
+  :{sat:raster(['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],'Imágenes © Esri, Maxar, Earthstar Geographics'),
+    ref:raster(['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],'Rótulos © Esri')};
+ const layers=[{id:'bg',type:'background',paint:{'background-color':'#0B110E'}},{id:'sat',type:'raster',source:'sat',paint:{'raster-brightness-max':0.72,'raster-saturation':-0.15,'raster-contrast':0.08}}];
+ if(src.ref)layers.push({id:'ref',type:'raster',source:'ref',paint:{'raster-opacity':0.85}});
+ return {version:8,sources:src,layers};
+};
+
+const map=new maplibregl.Map({container:'map',style:styleFor('esri'),bounds:[[-56.1,-28.2],[-53.6,-25.4]],fitBoundsOptions:{padding:{top:80,bottom:150,left:30,right:30}},pitch:35,attributionControl:{compact:true}});
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
+map.addControl(new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:true}),'top-right');
+
+MIS.forEach(m=>{
+ const el=document.createElement('button');el.className='pin';el.setAttribute('aria-label',m.t);
+ el.innerHTML='<i style="background:'+COL[m.tipo]+'">'+ICON+'</i><span>'+esc(m.t)+'</span>';
+ const pop=new maplibregl.Popup({offset:28,closeButton:true}).setHTML('<div class="pop"><b>'+esc(m.t)+'</b><span class="t" style="background:'+COL[m.tipo]+'33;color:'+COL[m.tipo]+'">'+LBL[m.tipo]+'</span><div style="font-size:13px;color:#B4C0B7">'+esc(m.z)+' · +'+m.pts+' puntos</div>'+(m.id?'<a href="index.html#mision-'+m.id+'">Ver misión</a>':'')+'</div>');
+ new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(m.c).setPopup(pop).addTo(map);
+});
+
+const list=document.getElementById('list');
+list.innerHTML=MIS.map((m,i)=>'<button data-i="'+i+'"><i style="background:'+COL[m.tipo]+'"></i>'+esc(m.t)+'</button>').join('');
+list.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=MIS[+b.dataset.i];
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ map.flyTo({center:m.c,zoom:14,pitch:50,speed:reduce?10:1.2,essential:true});});
+
+const tok=document.getElementById('tok'),note=document.getElementById('note');
+function setStyle(s){
+ document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));
+ tok.classList.toggle('on',s==='mapbox'&&!token);
+ if(s==='mapbox'&&!token){note.textContent='Para ver Mapbox, creá una cuenta gratis en mapbox.com, copiá tu token público y pegalo acá. Se guarda solo en este navegador.';return}
+ note.textContent=s==='mapbox'?'Satelital de Mapbox. Tocá una misión para volar hasta ahí.':'Satelital de Esri, sin clave. Tocá una misión para volar hasta ahí.';
+ map.setStyle(styleFor(s));
+}
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setStyle(b.dataset.s)});
+document.getElementById('tokok').addEventListener('click',()=>{const v=document.getElementById('tokin').value.trim();if(!v.startsWith('pk.')){note.textContent='El token público de Mapbox empieza con "pk.". Revisalo y probá de nuevo.';return}token=v;try{localStorage.setItem('mc-mapbox-token',v)}catch(e){}setStyle('mapbox')});
+}
+</script>
+</body>
+</html>

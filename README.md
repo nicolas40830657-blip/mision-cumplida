@@ -6,6 +6,10 @@ Prototipo navegable de la app (misionero, aliado y administrador): un juego de t
 
 Abrí `index.html` en el navegador. Funciona sin instalar nada y usa datos de ejemplo que se guardan solo en tu navegador.
 
+## Demo del mapa real
+
+`mapa.html` muestra el mapa satelital de Misiones con MapLibre y las misiones encima. Por defecto usa imágenes de Esri sin clave; con un token público de Mapbox se ve el satelital de Mapbox.
+
 ## Cómo entrar
 
 Al abrirlo elegís el rol: misionero, aliado o administrador. Para volver a elegir: Perfil › Cambiar de rol, o en el aliado: Más › Cambiar de rol.
